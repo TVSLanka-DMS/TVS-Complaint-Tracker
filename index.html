@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#1b3a7a">
+<title>TVS Complaints</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--blue:#1b3a7a;--ink:#16202e;--mute:#5a6678;--line:#cdd5e0;--bg:#f2f5f9;--red:#b42318;--green:#11713f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Noto Sans Sinhala",Roboto,sans-serif;padding-bottom:96px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid #f2a900;outline-offset:1px}
+header{background:var(--blue);color:#fff;position:sticky;top:0;z-index:5}
+.top,.tabs,main{max-width:560px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;padding:8px 14px}
+.top b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
+.lang{background:none;border:1px solid #ffffff80;border-radius:8px;min-height:36px;padding:0 12px}
+.tabs{display:flex}
+.tabs button{flex:1;background:none;border:0;border-bottom:4px solid transparent;color:#d5dff2;min-height:46px;font-weight:600}
+.tabs [aria-selected=true]{color:#fff;border-color:#f2a900}
+main{padding:14px}
+.f{margin:0 0 18px}
+.lab{display:block;font-weight:600;margin:0 0 6px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opt{background:#fff;border:1.5px solid var(--line);border-radius:10px;min-height:48px;padding:6px;line-height:1.2;overflow-wrap:anywhere}
+.big .opt{min-height:56px;font-size:20px;font-weight:700}
+.grid .opt{font-size:14.5px}
+.opt[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.row{display:flex;gap:8px}
+input[type=text],input[type=date]{width:100%;min-width:0;min-height:52px;border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:8px 12px}
+#veh,#ocrText{font-size:22px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+#veh::placeholder{font-weight:400;color:#8a95a5;letter-spacing:0}
+.cam{flex:0 0 auto;background:#fff;border:1.5px solid var(--blue);color:var(--blue);font-weight:600;border-radius:10px;padding:0 14px}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0;min-height:20px}
+.warn{background:#fff3d6;border:1px solid #e0a100;border-radius:10px;padding:10px 12px;margin:8px 0 0}
+.err{color:var(--red);font-weight:600}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.main{display:block;width:100%;max-width:532px;margin:0 auto;min-height:56px;border:0;border-radius:12px;background:var(--green);color:#fff;font-size:19px;font-weight:700}
+.main:disabled,.done:disabled{opacity:.6}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px}
+.card.late{border-left:5px solid var(--red)}
+.card h3{margin:0;font-size:20px;letter-spacing:.03em;overflow-wrap:anywhere}
+.card p{margin:2px 0 10px;color:var(--mute);font-size:15px}
+.hd{display:flex;gap:8px;align-items:baseline;justify-content:space-between}
+.days{white-space:nowrap;font-weight:600}
+.late .days{color:var(--red)}
+.done{flex:1;min-height:50px;border:0;border-radius:10px;background:var(--green);color:#fff;font-weight:700}
+.alt{min-height:50px;border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:0 14px}
+.back{margin-top:8px}
+.toast{position:fixed;left:14px;right:14px;bottom:92px;max-width:532px;margin:0 auto;background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center;z-index:9}
+.toast.bad{background:var(--red)}
+.toast span{flex:1}
+.toast button{background:#fff;color:var(--ink);border:0;border-radius:8px;min-height:40px;padding:0 14px;font-weight:700}
+dialog{border:0;border-radius:14px;padding:16px;width:min(94vw,520px);color:var(--ink)}
+dialog::backdrop{background:#0b1424b0}
+dialog h2{margin:0 0 8px;font-size:20px}
+dialog .row{margin-top:14px}
+dialog .row>*{flex:1}
+.shot{position:relative;touch-action:none;margin:0 0 10px;user-select:none;-webkit-user-select:none;text-align:center;background:#222;border-radius:8px;overflow:hidden}
+.shot div.w{position:relative;display:inline-block;vertical-align:top}
+.shot img{display:block;max-width:100%;max-height:42vh;pointer-events:none}
+.box{position:absolute;border:3px solid #f2a900;background:#f2a90030}
+.full{text-align:center;padding:60px 20px;font-size:18px}
+</style>
+</head>
+<body>
+<header id="head" hidden>
+  <div class="top"><b id="dealer">TVS Complaints</b><button class="lang" id="lang" type="button"></button></div>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tabOpen" aria-selected="true"></button>
+    <button type="button" role="tab" id="tabClose" aria-selected="false"></button>
+  </div>
+</header>
+<main>
+  <div id="full" class="full" hidden></div>
+
+  <form id="openPane" hidden novalidate>
+    <div class="f">
+      <div class="seg" id="kinds" style="margin-bottom:8px"></div>
+      <div class="row">
+        <input type="text" id="veh" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="24" enterkeyhint="done">
+        <button type="button" class="cam" id="cam"></button>
+      </div>
+      <input type="file" id="file" accept="image/*" capture="environment" hidden>
+      <p class="hint" id="vehHint" aria-live="polite"></p>
+      <div class="warn" id="dupInline" role="status" hidden></div>
+    </div>
+    <div class="f"><div class="seg big" id="types"></div></div>
+    <div class="f">
+      <span class="lab" data-t="problem"></span>
+      <div class="grid" id="probs"></div>
+      <input type="text" id="note" maxlength="200" autocomplete="off" style="margin-top:8px" hidden>
+    </div>
+    <div class="f">
+      <span class="lab" data-t="received"></span>
+      <div class="seg" id="dates"></div>
+      <input type="date" id="recDate" style="margin-top:8px" hidden>
+    </div>
+    <div class="bar"><button class="main" id="save" type="submit"></button></div>
+  </form>
+
+  <section id="closePane" hidden>
+    <input type="text" id="find" autocomplete="off" autocapitalize="characters" spellcheck="false" style="margin-bottom:12px" hidden>
+    <div id="list"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" hidden><span></span><button type="button" hidden></button></div>
+
+<dialog id="dupDlg"><h2 data-t="dupTitle"></h2><div id="dupText"></div>
+  <div class="row"><button type="button" class="alt" id="dupNo" data-t="cancel"></button><button type="button" class="done" id="dupYes" data-t="saveAnyway"></button></div></dialog>
+
+<dialog id="ocrDlg"><h2 data-t="ocrTitle"></h2>
+  <div class="shot"><div class="w" id="shot"><img id="shotImg" alt=""><div class="box" id="box" hidden></div></div></div>
+  <p class="hint" id="ocrHint" aria-live="polite"></p>
+  <input type="text" id="ocrText" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="24" data-l="frameNo">
+  <div class="row"><button type="button" class="alt" id="ocrNo" data-t="cancel"></button><button type="button" class="done" id="ocrYes" data-t="ocrUse"></button></div></dialog>
+
+<script>
+'use strict';
+/* ===== SETUP: paste your Apps Script Web app URL (ends with /exec) between the quotes ===== */
+const API_URL = '';
+/* This URL is not a secret. NEVER put dealer tokens or customer data in this file. */
+
+const OVERDUE_DAYS = 7, MAX_BACKDATE_DAYS = 365;
+const $ = id => document.getElementById(id);
+
+const T = {
+  si: {
+    other: 'English', tabOpen: 'නව පැමිණිල්ල', tabClose: 'විවෘත පැමිණිලි', bike: 'බයික් / වාහන අංකය', frame: 'ෆ්‍රේම් අංකය',
+    bikePh: 'BCD-1234', framePh: 'අංක 17 ම හෝ අවසන් 6', photo: 'ඡායාරූපය', problem: 'ගැටලුව (එකක් හෝ කිහිපයක්)',
+    note: 'ගැටලුව කෙටියෙන් ලියන්න', received: 'පැමිණිල්ල ලැබුණු දිනය', today: 'අද', yesterday: 'ඊයේ', otherDate: 'වෙනත් දිනයක්',
+    save: 'සුරකින්න', saving: 'සුරකිමින්…', saved: 'සුරැකුණා', chars: n => `අකුරු/ඉලක්කම් ${n} යි. 17ක් හෝ අවසන් 6 අවශ්‍යයි.`,
+    solvedToday: 'අද විසඳුවා', solvedOn: 'මේ දිනයේ විසඳුවා', closed: 'විසඳූ බව සටහන් කළා', undo: 'අහෝසි කරන්න', undone: 'නැවත විවෘත කළා',
+    none: 'විසඳිය යුතු පැමිණිලි නැත.', loading: 'පූරණය වෙමින්…', find: 'අංකයෙන් සොයන්න',
+    days: n => n === 0 ? 'අද' : `දින ${n}`, since: d => `ලැබුණේ ${d}`,
+    dupTitle: 'දැනටමත් විවෘත පැමිණිල්ලක් ඇත', dupOwn: (d, p) => `මෙම වාහනයට ඔබේ විවෘත පැමිණිල්ලක් ඇත. ලැබුණේ ${d}${p ? ' (' + p + ')' : ''}.`,
+    dupOther: d => `මෙම වාහනයට වෙනත් ඩීලර් කෙනෙකුගේ විවෘත පැමිණිල්ලක් ඇත. ලැබුණේ ${d}.`, cancel: 'අවලංගු කරන්න', saveAnyway: 'කෙසේ වෙතත් සුරකින්න',
+    ocrTitle: 'ෆ්‍රේම් අංකය පරීක්ෂා කරන්න', ocrRun: 'අංකය කියවමින්…', ocrOk: 'ඡායාරූපය සමඟ සසඳන්න. වැරදි නම් නිවැරදි කරන්න.',
+    ocrBad: 'පැහැදිලිව කියවිය නොහැකි විය. ඡායාරූපයේ අංකය මත ඇඟිල්ලෙන් කොටුවක් අඳින්න, නැත්නම් ටයිප් කරන්න.',
+    ocrFail: 'ඡායාරූපය කියවිය නොහැක. අංකය ටයිප් කරන්න.', ocrUse: 'අංකය හරි', frameNo: 'ෆ්‍රේම් අංකය',
+    badLink: 'මෙම ලින්ක් එක වලංගු නැත. TVS Lanka වෙතින් ඔබේ ලින්ක් එක නැවත ලබාගන්න.', notSet: 'API_URL තවම index.html හි සකසා නැත.', retry: 'නැවත උත්සාහ කරන්න',
+    e: { NETWORK: 'සම්බන්ධතාවය නැත. නැවත උත්සාහ කරන්න.', SERVER: 'සේවාදායකයේ දෝෂයක්. නැවත උත්සාහ කරන්න.', BUSY: 'පද්ධතිය කාර්යබහුලයි. නැවත උත්සාහ කරන්න.',
+      BAD_VEHICLE: 'වාහන අංකය නිවැරදි නැත.', BAD_TYPE: '2W හෝ 3W තෝරන්න.', BAD_PROBLEM: 'ගැටලුව තෝරන්න.', BAD_DATE: 'දිනය නිවැරදි නැත.',
+      NOT_FOUND: 'පැමිණිල්ල හමු නොවීය.', TOO_LATE: 'දැන් අහෝසි කළ නොහැක. TVS Lanka අමතන්න.' }
+  },
+  en: {
+    other: 'සිංහල', tabOpen: 'New complaint', tabClose: 'Mark solved', bike: 'Bike / vehicle no.', frame: 'Frame no.',
+    bikePh: 'BCD-1234', framePh: 'All 17 or last 6', photo: 'Photo', problem: 'Problem (one or more)',
+    note: 'Describe the problem briefly', received: 'Date received', today: 'Today', yesterday: 'Yesterday', otherDate: 'Other date',
+    save: 'Save', saving: 'Saving…', saved: 'Saved', chars: n => `${n} characters. Needs 17, or the last 6.`,
+    solvedToday: 'Solved today', solvedOn: 'Solved on this date', closed: 'Marked solved', undo: 'Undo', undone: 'Open again',
+    none: 'No open complaints.', loading: 'Loading…', find: 'Find by number',
+    days: n => n === 0 ? 'Today' : n === 1 ? '1 day' : `${n} days`, since: d => `Received ${d}`,
+    dupTitle: 'There is already an open complaint', dupOwn: (d, p) => `You already have an open complaint for this vehicle, received ${d}${p ? ' (' + p + ')' : ''}.`,
+    dupOther: d => `Another dealer has an open complaint for this vehicle, received ${d}.`, cancel: 'Cancel', saveAnyway: 'Save anyway',
+    ocrTitle: 'Check the frame number', ocrRun: 'Reading the number…', ocrOk: 'Compare with the photo. Correct it if it is wrong.',
+    ocrBad: 'Could not read it clearly. Draw a box over the number with your finger, or type it.',
+    ocrFail: 'Could not read the photo. Type the number.', ocrUse: 'Number is correct', frameNo: 'Frame number',
+    badLink: 'This link is not valid. Ask TVS Lanka for your link again.', notSet: 'API_URL is not set in index.html yet.', retry: 'Try again',
+    e: { NETWORK: 'No connection. Try again.', SERVER: 'Server error. Try again.', BUSY: 'The system is busy. Try again.',
+      BAD_VEHICLE: 'The vehicle number is not correct.', BAD_TYPE: 'Choose 2W or 3W.', BAD_PROBLEM: 'Choose the problem.', BAD_DATE: 'The date is not correct.',
+      NOT_FOUND: 'Complaint not found.', TOO_LATE: 'Too late to undo. Contact TVS Lanka.' }
+  }
+};
+
+/* Shown at once while the real list loads from the Sheet. */
+let problems = [['Engine','එන්ජිම'],['Starting','ස්ටාර්ට් වීම'],['Brakes','බ්‍රේක්'],['Clutch / Gear','ක්ලච් / ගියර්'],['Electrical','විදුලි පද්ධතිය'],
+  ['Battery','බැටරිය'],['Suspension','සස්පෙන්ෂන්'],['Steering','සුක්කානම'],['Tyre / Wheel','ටයර් / රෝද'],['Chain','චේන් එක','2W'],['Fuel use','ඉන්ධන වැය'],
+  ['Oil leak','ඔයිල් කාන්දුව'],['Noise','ශබ්දය'],['Body / Paint','බොඩි / පේන්ට්'],['Other','වෙනත්']].map(p => ({ en: p[0], si: p[1], types: p[2] || 'Both' }));
+
+/* Only harmless settings are kept on the phone. The token and complaints are never stored. */
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem('tvsc.' + k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem('tvsc.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+let lang = store.get('lang') === 'en' ? 'en' : 'si';
+const cached = store.get('problems');
+if (Array.isArray(cached) && cached.length && cached.every(p => p && typeof p.en === 'string')) problems = cached;
+const t = () => T[lang];
+const token = location.hash.slice(1);
+let dealerTypes = 'Both';
+let open = null;          // null = still loading
+let changes = 0;          // counts saves, so a slow first load cannot overwrite newer data
+const form = { kind: 'Bike', type: '', problems: new Set(), day: 0 };   // day: 0 today, 1 yesterday, 2 other
+let lastSend = null;
+
+/* ---------- dates (always Sri Lanka time) ---------- */
+const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const addDays = (iso, n) => new Date(Date.parse(iso) + n * 864e5).toISOString().slice(0, 10);
+const daysOpen = iso => Math.max(0, Math.round((Date.parse(today()) - Date.parse(iso)) / 864e5));
+
+/* ---------- vehicle numbers (same rules as Code.gs) ---------- */
+const fixFrame = s => s.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/[OQ]/g, '0').replace(/I/g, '1');
+function cleanVehicle(kind, raw) {
+  if (kind === 'Frame') { const s = fixFrame(raw); return s.length === 17 || s.length === 6 ? s : ''; }
+  const s = raw.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^(WP|CP|SP|NP|EP|NW|NC|UP|SG)(?=[A-Z]{2,3}\d{4}$)/, '');
+  const m = s.match(/^([A-Z]{2,3}|\d{1,3}(?:SRI|SHRI)?)(\d{4})$/);
+  return m ? m[1] + '-' + m[2] : '';
+}
+const same = (c, kind, v) => c.kind === kind && (c.vehicle === v ||
+  (kind === 'Frame' && c.vehicle.length !== v.length && c.vehicle.slice(-6) === v.slice(-6)));
+
+/* ---------- server ---------- */
+async function api(action, data) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 45000);
+  try {
+    // No custom headers: a plain-text POST avoids the CORS preflight that Apps Script cannot answer.
+    const r = await fetch(API_URL, { method: 'POST', credentials: 'omit', signal: ctl.signal, body: JSON.stringify({ ...data, action, token }) });
+    const text = await r.text();
+    try { return JSON.parse(text); } catch (e) { return { ok: false, code: 'SERVER' }; }
+  } catch (e) { return { ok: false, code: 'NETWORK' }; }
+  finally { clearTimeout(timer); }
+}
+const errText = r => t().e[r.code] || t().e.SERVER;
+
+async function load() {
+  const before = changes, r = await api('init');
+  if (!r.ok) {
+    if (r.code === 'BAD_TOKEN') return showFull('badLink');
+    return toast(errText(r), { bad: true, label: t().retry, fn: load, stay: true });
+  }
+  if (before !== changes) return load();
+  open = r.open;
+  $('dealer').textContent = r.dealer.name;
+  dealerTypes = r.dealer.types;
+  if (dealerTypes !== 'Both') form.type = dealerTypes;
+  if (r.problems.length) { problems = r.problems; store.set('problems', problems); }
+  form.problems.forEach(p => { if (!problems.some(x => x.en === p)) form.problems.delete(p); });
+  render();
+}
+
+/* ---------- drawing ---------- */
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (tag === 'button') e.type = 'button'; return e; }
+function options(box, items) {   // items: [label, selected, onTap]
+  const had = [...box.children].indexOf(document.activeElement);
+  box.replaceChildren(...items.map(([label, on, fn]) => { const b = el('button', 'opt', label); b.setAttribute('aria-pressed', on); b.onclick = fn; return b; }));
+  if (had >= 0 && box.children[had]) box.children[had].focus();
+}
+function showFull(key) { $('head').hidden = $('openPane').hidden = $('closePane').hidden = true; $('toast').hidden = true; $('full').hidden = false; $('full').textContent = t()[key]; }
+
+function render() {
+  const L = t();
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = L[e.dataset.t]);
+  document.querySelectorAll('[data-l]').forEach(e => e.setAttribute('aria-label', L[e.dataset.l]));
+  $('lang').textContent = L.other;
+  $('tabOpen').textContent = L.tabOpen;
+  $('tabClose').textContent = L.tabClose + (open && open.length ? ` (${open.length})` : '');
+  options($('kinds'), [['Bike', L.bike], ['Frame', L.frame]].map(([k, l]) => [l, form.kind === k, () => { form.kind = k; render(); $('veh').focus(); }]));
+  $('veh').placeholder = form.kind === 'Bike' ? L.bikePh : L.framePh;
+  $('veh').setAttribute('aria-label', form.kind === 'Bike' ? L.bike : L.frame);
+  $('cam').textContent = L.photo;
+  options($('types'), (dealerTypes === 'Both' ? ['2W', '3W'] : [dealerTypes]).map(x => [x, form.type === x, () => { form.type = x; render(); }]));
+  const shown = problems.filter(p => !form.type || p.types === 'Both' || p.types === form.type);
+  form.problems.forEach(p => { if (!shown.some(x => x.en === p)) form.problems.delete(p); });
+  options($('probs'), shown.map(p => [lang === 'si' && p.si || p.en, form.problems.has(p.en), () => {
+    form.problems.has(p.en) ? form.problems.delete(p.en) : form.problems.add(p.en); render();
+    if (p.en === 'Other' && form.problems.has('Other')) $('note').focus();
+  }]));
+  $('note').hidden = !form.problems.has('Other');
+  $('note').placeholder = L.note; $('note').setAttribute('aria-label', L.note);
+  options($('dates'), [L.today, L.yesterday, L.otherDate].map((l, i) => [l, form.day === i, () => { form.day = i; render(); }]));
+  $('recDate').hidden = form.day !== 2;
+  $('recDate').max = today(); $('recDate').min = addDays(today(), -MAX_BACKDATE_DAYS);
+  $('recDate').setAttribute('aria-label', L.received);
+  $('save').textContent = $('save').disabled ? L.saving : L.save;
+  $('find').placeholder = L.find; $('find').setAttribute('aria-label', L.find);
+  checkVehicle(); renderList();
+}
+
+function checkVehicle() {
+  const raw = $('veh').value;
+  if (form.kind === 'Bike' && fixFrame(raw).length === 17) { form.kind = 'Frame'; return render(); }   // a full frame number was typed
+  const v = cleanVehicle(form.kind, raw), n = raw.replace(/[^A-Za-z0-9]/g, '').length;
+  const h = $('vehHint'); h.className = 'hint';
+  h.textContent = v ? '✓ ' + v : (form.kind === 'Frame' && n ? t().chars(n) : '');
+  const d = v && open && open.find(c => same(c, form.kind, v));
+  $('dupInline').hidden = !d;
+  if (d) $('dupInline').textContent = t().dupOwn(d.received, probText(d.problems));
+}
+const probText = s => s.split(', ').map(p => { const x = problems.find(q => q.en === p); return lang === 'si' && x && x.si || p; }).join(', ');
+
+function renderList() {
+  const L = t(), box = $('list');
+  $('find').hidden = !open || open.length < 6;
+  if (!open) return box.replaceChildren(el('p', 'full', L.loading));
+  if (!open.length) return box.replaceChildren(el('p', 'full', L.none));
+  const q = $('find').hidden ? '' : $('find').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const rows = open.filter(c => c.vehicle.replace('-', '').includes(q)).sort((a, b) => a.received < b.received ? -1 : 1);
+  box.replaceChildren(...rows.map(c => {
+    const n = daysOpen(c.received), card = el('article', 'card' + (n > OVERDUE_DAYS ? ' late' : ''));
+    const hd = el('div', 'hd'); hd.append(el('h3', '', c.vehicle), el('span', 'days', L.days(n)));
+    const row = el('div', 'row'), done = el('button', 'done', c.busy ? L.saving : L.solvedToday), alt = el('button', 'alt', L.otherDate);
+    done.disabled = alt.disabled = !!c.busy;
+    done.onclick = () => closeIt(c, today());
+    row.append(done, alt);
+    const back = el('div', 'row back'), date = el('input'), ok = el('button', 'done', L.solvedOn);
+    back.hidden = !c.picking; ok.disabled = !!c.busy;
+    date.type = 'date'; date.min = c.received; date.max = today(); date.value = c.pick || today(); date.setAttribute('aria-label', L.solvedOn);
+    date.onchange = () => c.pick = date.value;
+    alt.onclick = () => { c.picking = back.hidden; back.hidden = !back.hidden; };
+    ok.onclick = () => date.value && date.value >= c.received && date.value <= today() ? closeIt(c, date.value) : toast(L.e.BAD_DATE, { bad: true });
+    back.append(date, ok);
+    card.append(hd, el('p', '', [c.type, probText(c.problems), c.note, L.since(c.received)].filter(Boolean).join(' · ')), row, back);
+    return card;
+  }));
+}
+
+let toastTimer;
+function toast(msg, o = {}) {
+  const box = $('toast'), b = box.querySelector('button');
+  clearTimeout(toastTimer);
+  box.className = 'toast' + (o.bad ? ' bad' : ''); box.querySelector('span').textContent = msg;
+  b.hidden = !o.fn; b.textContent = o.label || ''; b.onclick = () => { box.hidden = true; o.fn(); };
+  box.hidden = false;
+  if (!o.stay) toastTimer = setTimeout(() => box.hidden = true, o.fn ? 9000 : 4000);
+}
+
+/* ---------- open ---------- */
+async function save(force) {
+  const L = t(), fail = c => toast(L.e[c], { bad: true });
+  const vehicle = cleanVehicle(form.kind, $('veh').value);
+  if (!vehicle) { $('veh').focus(); return fail('BAD_VEHICLE'); }
+  if (!form.type) return fail('BAD_TYPE');
+  if (!form.problems.size) return fail('BAD_PROBLEM');
+  const received = form.day === 2 ? $('recDate').value : addDays(today(), -form.day);
+  if (!received || received > today() || received < addDays(today(), -MAX_BACKDATE_DAYS)) return fail('BAD_DATE');
+  const data = { kind: form.kind, vehicle, type: form.type, problems: [...form.problems], received, note: form.problems.has('Other') ? $('note').value : '' };
+  // The same entry sent again keeps its ID, so a retry after a lost connection is not saved twice.
+  const key = JSON.stringify(data);
+  if (!lastSend || lastSend.key !== key) lastSend = { key, id: [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('') };
+  $('toast').hidden = true; $('save').disabled = true; $('save').textContent = L.saving;
+  const r = await api('open', { ...data, requestId: lastSend.id, force: force === true });
+  $('save').disabled = false; $('save').textContent = t().save;
+  if (r.ok) {
+    changes++; lastSend = null;
+    if (open && !open.some(c => c.id === r.complaint.id)) open.push(r.complaint);
+    // If the dealer changed the form while it was saving, do not wipe what they typed.
+    if (cleanVehicle(form.kind, $('veh').value) === vehicle) {
+      $('veh').value = $('note').value = $('recDate').value = ''; form.problems.clear(); form.day = 0; form.type = dealerTypes === 'Both' ? '' : dealerTypes;
+      window.scrollTo(0, 0);
+    }
+    render();
+    return toast(`✓ ${t().saved}: ${vehicle}`);
+  }
+  if (r.code === 'DUPLICATE') {
+    $('dupText').textContent = r.duplicate.own ? t().dupOwn(r.duplicate.received, probText(r.duplicate.problems)) : t().dupOther(r.duplicate.received);
+    return $('dupDlg').showModal();
+  }
+  if (r.code === 'BAD_TOKEN') return showFull('badLink');
+  if (r.code === 'BAD_PROBLEM') load();   // the problem list was changed in the Sheet
+  toast(errText(r), { bad: true });
+}
+
+/* ---------- close ---------- */
+async function closeIt(c, solved) {
+  if (c.busy) return;
+  $('toast').hidden = true; c.busy = true; renderList();
+  const r = await api('close', { id: c.id, solved });
+  c.busy = false;
+  if (!r.ok) { if (r.code === 'NOT_FOUND') load(); renderList(); return toast(errText(r), { bad: true }); }
+  changes++; open = open.filter(x => x.id !== c.id); render();
+  toast(`✓ ${t().closed}: ${c.vehicle}`, { label: t().undo, fn: async () => {
+    const u = await api('reopen', { id: c.id });
+    if (!u.ok) return toast(errText(u), { bad: true });
+    changes++; if (!open.some(x => x.id === c.id)) open.push(u.complaint);
+    render(); toast(t().undone);
+  } });
+}
+
+/* ---------- photo to text ---------- */
+let workerP, ocrRun = 0, shotUrl, canvasFull;
+function ocrWorker() {
+  if (!workerP) workerP = (async () => {
+    if (!window.Tesseract) await new Promise((ok, no) => { const s = el('script'); s.src = 'vendor/tesseract/tesseract.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+    const dir = new URL('vendor/tesseract/', location.href.split('#')[0]).href;
+    const w = await Tesseract.createWorker('eng', 1, { workerPath: dir + 'worker.min.js', corePath: dir, langPath: dir, workerBlobURL: false });
+    await w.setParameters({ tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', user_defined_dpi: '200' });
+    return w;
+  })().catch(e => { workerP = null; throw e; });
+  return workerP;
+}
+/* Best 17-character piece in the text. TVS frame numbers start with MD6 and end with digits. */
+function findFrame(text) {
+  let best = '', top = -1, longest = '';
+  for (const line of text.split('\n')) {
+    const s = fixFrame(line);
+    if (s.length > longest.length) longest = s;
+    for (let i = 0; i + 17 <= s.length; i++) {
+      const w = s.slice(i, i + 17), score = (w.startsWith('MD6') ? 10 : w.startsWith('MD') ? 5 : 0) + (/\d{4}$/.test(w) ? 3 : 0) + (s.length === 17 ? 3 : 0) + (/[A-Z]/.test(w) && /\d/.test(w) ? 2 : 0);
+      if (score > top) { top = score; best = w; }
+    }
+  }
+  return top >= 5 ? { text: best, sure: true } : { text: best || longest.slice(0, 17), sure: false };
+}
+async function readPhoto(crop) {
+  const run = ++ocrRun, hint = $('ocrHint');
+  hint.textContent = t().ocrRun; hint.className = 'hint'; $('shot').parentElement.setAttribute('aria-busy', 'true');
+  try {
+    const r = crop || { x: 0, y: 0, w: canvasFull.width, h: canvasFull.height };
+    const scale = Math.min(3, (crop ? 1200 : 1800) / Math.max(r.w, r.h)), c = document.createElement('canvas');
+    c.width = Math.max(1, r.w * scale); c.height = Math.max(1, r.h * scale);
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+    g.drawImage(canvasFull, r.x, r.y, r.w, r.h, 0, 0, c.width, c.height);
+    const w = await ocrWorker();
+    if (run !== ocrRun) return;
+    await w.setParameters({ tessedit_pageseg_mode: crop ? '6' : '11' });   // 11 = find text anywhere, 6 = one block
+    const { data } = await w.recognize(c);
+    if (run !== ocrRun) return;
+    const f = findFrame(data.text);
+    $('ocrText').value = f.text;
+    hint.textContent = f.sure ? t().ocrOk : t().ocrBad; if (!f.sure) hint.className = 'hint err';
+  } catch (e) {
+    if (run === ocrRun) { hint.textContent = t().ocrFail; hint.className = 'hint err'; }
+  }
+}
+$('cam').onclick = () => { ocrWorker().catch(() => {}); $('file').click(); };   // start loading while the camera is open
+$('file').onchange = async () => {
+  const f = $('file').files[0]; $('file').value = '';
+  if (!f) return;
+  if (shotUrl) URL.revokeObjectURL(shotUrl);
+  shotUrl = URL.createObjectURL(f);
+  $('ocrText').value = ''; $('box').hidden = true; canvasFull = null;
+  $('ocrHint').textContent = t().ocrRun; $('ocrHint').className = 'hint';
+  $('shotImg').src = shotUrl; $('ocrDlg').showModal();
+  try {
+    await $('shotImg').decode();
+    const i = $('shotImg'), s = Math.min(1, 3000 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas');
+    c.width = i.naturalWidth * s; c.height = i.naturalHeight * s;
+    const g = c.getContext('2d'); g.filter = 'grayscale(1)'; g.drawImage(i, 0, 0, c.width, c.height);
+    canvasFull = c; readPhoto();
+  } catch (e) { $('ocrHint').textContent = t().ocrFail; $('ocrHint').className = 'hint err'; }
+};
+{ /* draw a box over the number to read only that part */
+  const shot = $('shot'), box = $('box'); let a = null, b = null;
+  const at = e => { const r = shot.getBoundingClientRect(); return { x: Math.min(r.width, Math.max(0, e.clientX - r.left)), y: Math.min(r.height, Math.max(0, e.clientY - r.top)) }; };
+  const draw = () => Object.assign(box.style, { left: Math.min(a.x, b.x) + 'px', top: Math.min(a.y, b.y) + 'px', width: Math.abs(a.x - b.x) + 'px', height: Math.abs(a.y - b.y) + 'px' });
+  shot.onpointerdown = e => { if (!canvasFull) return; shot.setPointerCapture(e.pointerId); a = b = at(e); draw(); box.hidden = false; };
+  shot.onpointermove = e => { if (a) { b = at(e); draw(); } };
+  shot.onpointercancel = () => { a = null; box.hidden = true; };
+  shot.onpointerup = e => {
+    if (!a) return;
+    b = at(e); const w = Math.abs(a.x - b.x), h = Math.abs(a.y - b.y), k = canvasFull.width / shot.clientWidth;
+    const crop = { x: Math.min(a.x, b.x) * k, y: Math.min(a.y, b.y) * k, w: w * k, h: h * k };
+    a = null;
+    if (w < 30 || h < 8) { box.hidden = true; return; }
+    readPhoto(crop);
+  };
+}
+$('ocrDlg').onclose = () => { ocrRun++; };
+$('ocrNo').onclick = () => $('ocrDlg').close();
+$('ocrYes').onclick = () => {
+  const v = cleanVehicle('Frame', $('ocrText').value);
+  if (!v) { $('ocrHint').textContent = t().chars(fixFrame($('ocrText').value).length); $('ocrHint').className = 'hint err'; return $('ocrText').focus(); }
+  form.kind = 'Frame'; $('veh').value = v; $('ocrDlg').close(); render();
+};
+$('ocrText').oninput = () => { ocrRun++; $('ocrHint').textContent = t().chars(fixFrame($('ocrText').value).length); $('ocrHint').className = 'hint'; };   // typing stops a running read
+
+/* ---------- start ---------- */
+function tab(isOpen) { $('openPane').hidden = !isOpen; $('closePane').hidden = isOpen; $('tabOpen').setAttribute('aria-selected', isOpen); $('tabClose').setAttribute('aria-selected', !isOpen); window.scrollTo(0, 0); }
+$('tabOpen').onclick = () => tab(true);
+$('tabClose').onclick = () => tab(false);
+$('lang').onclick = () => { lang = lang === 'si' ? 'en' : 'si'; store.set('lang', lang); render(); };
+$('veh').oninput = checkVehicle;
+$('veh').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('veh').blur(); } };   // Enter only hides the keyboard
+$('find').oninput = renderList;
+$('openPane').onsubmit = e => { e.preventDefault(); if (!$('save').disabled) save(false); };
+$('dupNo').onclick = () => $('dupDlg').close();
+$('dupYes').onclick = () => { $('dupDlg').close(); save(true); };
+window.addEventListener('hashchange', () => location.reload());
+
+if (!API_URL) showFull('notSet');
+else if (!/^t[0-9a-f]{64}$/.test(token)) showFull('badLink');
+else { $('head').hidden = false; tab(true); render(); load(); }
+</script>
+</body>
+</html>
