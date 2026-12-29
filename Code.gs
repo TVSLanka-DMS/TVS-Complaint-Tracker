@@ -89,6 +89,8 @@ function handle_(req) {
   if (req.action === 'login') return locked_(function () { return login_(req); });
   if (req.action === 'register') return locked_(function () { return register_(req); });
 
+  if (req.action === 'dashboard') return dashboard_(req);
+
   const dealer = dealerByToken_(req.token);
   if (!dealer) return { ok: false, code: 'BAD_TOKEN' };
 
@@ -326,6 +328,60 @@ function reopenComplaint_(req, dealer) {
   return { ok: true, complaint: publicView_(c) };
 }
 
+/* ===================== Manager dashboard (read only) ===================== */
+
+const MANAGER_TOKEN = 'Manager token (secret)', MANAGER_LINK = 'Manager link (secret)';
+
+/** Manager tokens start with "m" and dealer tokens with "t", so one can never be used as the other. */
+function dashboard_(req) {
+  const token = req.token;
+  if (typeof token !== 'string' || !/^m[0-9a-f]{64}$/.test(token) || setting_(MANAGER_TOKEN) !== token) return { ok: false, code: 'BAD_TOKEN' };
+  return {
+    ok: true,
+    today: today_(),
+    dealers: readRows_(SH.dealers, DEALER_HEADERS.length)
+      .filter(function (r) { return String(r[D.code - 1]).trim(); })
+      .map(function (r) { return [String(r[D.code - 1]).trim(), String(r[D.name - 1]).trim(), isActive_(r[D.active - 1])]; }),
+    problems: problems_().map(function (p) { return { en: p.en, si: p.si }; }),
+    // [dealer code, 2W/3W, problems, received, solved, ID, vehicle]. Vehicle numbers are sent only while open.
+    rows: readComplaints_().map(function (c) {
+      return [c.dealerCode, c.type, c.problems, c.received, c.solved, c.id, isOpen_(c) ? c.vehicle : ''];
+    })
+  };
+}
+
+function setting_(name) {
+  const row = readRows_(SH.settings, 2).filter(function (r) { return String(r[0]).trim() === name; })[0];
+  return row ? String(row[1]).trim() : '';
+}
+
+function saveSetting_(name, value) {
+  const sh = sheet_(SH.settings);
+  const rows = readRows_(SH.settings, 2);
+  let i = rows.map(function (r) { return String(r[0]).trim(); }).indexOf(name);
+  if (i < 0) i = rows.length;
+  sh.getRange(i + 2, 1, 1, 2).setNumberFormat('@').setValues([[name, value]]);
+}
+
+function createManagerLink() {
+  const old = setting_(MANAGER_TOKEN);
+  writeManagerLink_(old || newToken_('m'), old ? 'The manager link has not changed.' : 'The manager link is ready.');
+}
+
+function replaceManagerLink() {
+  const ui = SpreadsheetApp.getUi();
+  if (ui.alert('Replace the manager link? The old link will stop working.', ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  writeManagerLink_(newToken_('m'), 'The new manager link is ready.');
+}
+
+function writeManagerLink_(token, message) {
+  const base = baseUrl_().replace(/[#?].*$/, '').replace(/[^\/]*$/, '');
+  saveSetting_(MANAGER_TOKEN, token);
+  saveSetting_(MANAGER_LINK, base + 'dashboard.html#' + token);
+  SpreadsheetApp.getActiveSpreadsheet().setActiveSheet(sheet_(SH.settings));
+  SpreadsheetApp.getUi().alert(message + ' Copy "' + MANAGER_LINK + '" from the Settings tab and send it only to the manager.');
+}
+
 /* ===================== Data helpers ===================== */
 
 function dealerByToken_(token) {
@@ -449,8 +505,10 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu('TVS Complaints')
     .addItem('1. Set up this Sheet', 'setup')
     .addItem('2. Create dealer links', 'createDealerLinks')
+    .addItem('3. Create manager link', 'createManagerLink')
     .addSeparator()
     .addItem('Replace link of selected dealer', 'replaceSelectedLink')
+    .addItem('Replace manager link', 'replaceManagerLink')
     .addItem('Rebuild Summary', 'rebuildSummary')
     .addToUi();
 }
@@ -564,7 +622,7 @@ function replaceSelectedLink() {
 
 // The token is after "#", so the browser never sends it to GitHub.
 function link_(base, token) { return base.replace(/[#?].*$/, '') + '#' + token; }
-function newToken_() { return 't' + (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''); }
+function newToken_(kind) { return (kind || 't') + (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''); }
 
 function rebuildSummary() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
