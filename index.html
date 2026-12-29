@@ -81,6 +81,7 @@ dialog .row>*{flex:1}
 .ride{position:absolute;left:0;bottom:4px;height:32px;width:54px;will-change:transform}
 .ride svg{display:block;height:100%;width:100%;overflow:visible}
 .wheel{transform-box:fill-box;transform-origin:center}
+.fx{position:fixed;z-index:8;pointer-events:none;font-size:30px;line-height:1;margin:-15px 0 0 -15px;width:30px;text-align:center}
 @media (prefers-reduced-motion:no-preference){
 .wheel{animation:spin .7s linear infinite}
 .body{animation:bump .45s ease-in-out infinite alternate}
@@ -285,6 +286,41 @@ function startRide() {
 }
 function speed() { if (ride) ride.updatePlaybackRate(busy ? 4 : 1); }
 
+/* ---------- a small icon jumps out of the problem button; each problem moves in its own way ---------- */
+const FX = {   // icon, how the icon moves, how the button moves
+  'Engine': ['🔧', 'swing', 'shake'], 'Starting': ['🔑', 'turn', 'shake'], 'Brakes': ['🛑', 'pop', 'skid'], 'Clutch / Gear': ['⚙️', 'spin', 'pop'],
+  'Electrical': ['⚡', 'flash', 'shake'], 'Battery': ['🔋', 'flash', 'pop'], 'Suspension': ['🏍️', 'bounce', 'bounce'], 'Steering': ['🏍️', 'swing', 'swing'],
+  'Tyre / Wheel': ['⭕', 'spin', 'bounce'], 'Chain': ['🔗', 'swing', 'skid'], 'Fuel use': ['⛽', 'pop', 'pop'], 'Oil leak': ['💧', 'drip', 'pop'],
+  'Noise': ['🔊', 'shake', 'shake'], 'Body / Paint': ['🎨', 'swing', 'pop'], 'Other': ['✏️', 'swing', 'pop']
+};
+const MOVES = {   // small steps added on top of the icon's jump, or played on the button
+  pop: ['scale(1)', 'scale(1.12)', 'scale(.97)', 'scale(1)'],
+  shake: ['translateX(0)', 'translateX(-4px)', 'translateX(4px)', 'translateX(-3px)', 'translateX(3px)', 'translateX(0)'],
+  swing: ['rotate(0deg)', 'rotate(-7deg)', 'rotate(7deg)', 'rotate(-3deg)', 'rotate(0deg)'],
+  bounce: ['translateY(0)', 'translateY(-7px)', 'translateY(0)', 'translateY(-3px)', 'translateY(0)'],
+  skid: ['translateX(0)', 'translateX(8px)', 'translateX(6px)', 'translateX(0)']
+};
+const ICON_TURN = { spin: 360, turn: 90, swing: 25 };
+function problemFx(btn, name, on) {
+  if (!btn || !btn.animate || calm.matches) return;
+  if (!on) return void btn.animate([{ transform: 'scale(.94)' }, { transform: 'scale(1)' }], { duration: 160, easing: 'ease-out' });
+  const [icon, iconMove, btnMove] = FX[name] || ['🔧', 'swing', 'pop'];   // problems added in the Sheet get the default
+  btn.animate(MOVES[btnMove].map(transform => ({ transform })), { duration: 380, easing: 'ease-out' });
+  const box = btn.getBoundingClientRect(), e = el('span', 'fx', icon);
+  e.setAttribute('aria-hidden', 'true');
+  e.style.left = box.left + box.width / 2 + 'px'; e.style.top = box.top + 'px';
+  document.body.append(e);
+  const turn = ICON_TURN[iconMove] || 0, down = iconMove === 'drip', jig = iconMove === 'shake' ? 5 : 0, hop = iconMove === 'bounce' ? 14 : 0;
+  const at = (y, size, deg, x = 0) => `translate(${x}px,${y}px) scale(${size}) rotate(${deg}deg)`;
+  e.animate([
+    { transform: at(12, .3, 0), opacity: 0 },
+    { transform: at(-16, 1.25, -turn / 3, -jig), opacity: 1, offset: .25 },
+    { transform: at(-14 + hop, 1, turn / 2, jig), opacity: iconMove === 'flash' ? .2 : 1, offset: .5 },
+    { transform: at(down ? 4 : -20, 1.1, turn, -jig), opacity: 1, offset: .72 },
+    { transform: at(down ? 40 : -40, .8, turn), opacity: 0 }
+  ], { duration: 800, easing: 'ease-out' }).onfinish = () => e.remove();
+}
+
 /* ---------- server ---------- */
 async function api(action, data) {
   busy++; speed();
@@ -341,8 +377,9 @@ function render() {
   $('bike').toggleAttribute('hidden', form.type === '3W'); $('tuk').toggleAttribute('hidden', form.type !== '3W');
   const shown = problems.filter(p => !form.type || p.types === 'Both' || p.types === form.type);
   form.problems.forEach(p => { if (!shown.some(x => x.en === p)) form.problems.delete(p); });
-  options($('probs'), shown.map(p => [nameOf(p), form.problems.has(p.en), () => {
+  options($('probs'), shown.map((p, i) => [nameOf(p), form.problems.has(p.en), () => {
     form.problems.has(p.en) ? form.problems.delete(p.en) : form.problems.add(p.en); render();
+    problemFx($('probs').children[i], p.en, form.problems.has(p.en));
     if (p.en === 'Other' && form.problems.has('Other')) $('note').focus();
   }]));
   $('note').hidden = !form.problems.has('Other');
