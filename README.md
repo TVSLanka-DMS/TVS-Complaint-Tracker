@@ -6,6 +6,7 @@
 |---|---|
 | `index.html` | ඩීලර්ගේ ෆෝන් පිටුව (GitHub Pages) |
 | `dashboard.html` | කළමනාකරුගේ dashboard එක (බලන්න විතරයි) |
+| `logo.png`, `icon.png` | TVS ලාංඡනය සහ ෆෝන් icon එක |
 | `Code.gs` | Google Sheet එකට දාන කේතය (Apps Script) |
 | `vendor/tesseract/` | ඡායාරූපයෙන් ෆ්‍රේම් අංකය කියවන Tesseract.js |
 
