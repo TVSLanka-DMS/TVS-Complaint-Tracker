@@ -17,6 +17,7 @@ const SH = {
   overdue: 'Open over ' + OVERDUE_DAYS + ' days',
   complaints: 'Complaints',
   dealers: 'Dealers',
+  logins: 'Logins',
   problems: 'Problem Types',
   settings: 'Settings'
 };
@@ -36,8 +37,16 @@ const COMPLAINT_FORMATS = [
 ];
 
 // Dealers columns (1-based)
-const D = { code: 1, name: 2, types: 3, active: 4, token: 5, link: 6 };
-const DEALER_HEADERS = ['Dealer Code', 'Dealer Name', 'Vehicle Types', 'Active', 'Token (secret)', 'Private Link'];
+const D = { code: 1, name: 2, types: 3, active: 4, token: 5, link: 6, phone: 7 };
+const DEALER_HEADERS = ['Dealer Code', 'Dealer Name', 'Vehicle Types', 'Active', 'Token (secret)', 'Private Link', 'Phone'];
+
+// Logins columns (1-based). One row per person; a dealer can have several.
+const L = { time: 1, code: 2, name: 3, phone: 4, check: 5, approve: 6, last: 7, salt: 8, hash: 9 };
+const LOGIN_HEADERS = ['Requested', 'Dealer Code', 'Dealer Name', 'Phone', 'Phone Check', 'Approve', 'Last Login', 'Salt', 'PIN Hash'];
+const MAX_WRONG_PINS = 5;        // then the dealer code is locked for LOCK_MINUTES
+const LOCK_MINUTES = 15;
+const MAX_PENDING = 3;           // waiting requests per dealer
+const MAX_PENDING_TOTAL = 500;
 
 const DEFAULT_PROBLEMS = [
   ['Engine', 'එන්ජිම', 'Both', 'இன்ஜின்'],
@@ -77,6 +86,9 @@ function doPost(e) {
 }
 
 function handle_(req) {
+  if (req.action === 'login') return locked_(function () { return login_(req); });
+  if (req.action === 'register') return locked_(function () { return register_(req); });
+
   const dealer = dealerByToken_(req.token);
   if (!dealer) return { ok: false, code: 'BAD_TOKEN' };
 
@@ -92,16 +104,142 @@ function handle_(req) {
   const actions = { open: openComplaint_, close: closeComplaint_, reopen: reopenComplaint_ };
   if (!Object.prototype.hasOwnProperty.call(actions, req.action)) return { ok: false, code: 'BAD_REQUEST' };
 
+  return locked_(function () { return actions[req.action](req, dealer); });
+}
+
+function locked_(fn) {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return { ok: false, code: 'BUSY' };
   try {
-    const result = actions[req.action](req, dealer);
+    const result = fn();
     SpreadsheetApp.flush();
     return result;
   } finally {
     lock.releaseLock();
   }
 }
+
+/* ===================== Login: Dealer Code + PIN ===================== */
+
+/** A dealer asks for a login. It does nothing until the manager sets Approve = Yes. */
+function register_(req) {
+  const dealer = dealerByCode_(req.code);
+  if (!dealer) return { ok: false, code: 'BAD_CODE' };
+  const phone = cleanPhone_(req.phone);
+  if (!phone) return { ok: false, code: 'BAD_PHONE' };
+  if (!goodPin_(req.pin)) return { ok: false, code: 'WEAK_PIN' };
+
+  const sh = loginSheet_();
+  const pending = loginRows_().filter(function (l) { return l.approve === 'PENDING'; });
+  const own = pending.filter(function (l) { return l.code === dealer.code; });
+  const same = own.filter(function (l) { return l.phone === phone; })[0];   // asking again replaces the old request
+  if (!same && (own.length >= MAX_PENDING || pending.length >= MAX_PENDING_TOTAL)) return { ok: false, code: 'TOO_MANY' };
+
+  const row = same ? same.row : sh.getLastRow() + 1;
+  if (row > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 200);
+  const salt = Utilities.getUuid();
+  const check = !dealer.phone ? 'No phone in Dealers tab' : dealer.phone === phone ? 'Same as Dealers tab' : 'DIFFERENT';
+  const range = sh.getRange(row, 1, 1, LOGIN_HEADERS.length);
+  range.setNumberFormats([['yyyy-mm-dd hh:mm', '@', '@', '@', '@', '@', 'yyyy-mm-dd hh:mm', '@', '@']]);
+  range.setValues([[new Date(), dealer.code, dealer.name, phone, check, 'Pending', '', salt, pinHash_(dealer.code, salt, req.pin)]]);
+  return { ok: true };
+}
+
+function login_(req) {
+  const dealer = dealerByCode_(req.code);
+  const pin = String(req.pin || '');
+  if (!dealer || !/^\d{6}$/.test(pin)) return { ok: false, code: 'BAD_LOGIN' };
+
+  const cache = CacheService.getScriptCache();
+  const key = 'wrong:' + dealer.code;
+  const wrong = Number(cache.get(key)) || 0;
+  if (wrong >= MAX_WRONG_PINS) return { ok: false, code: 'LOCKED' };
+
+  const sh = loginSheet_();
+  const match = loginRows_().filter(function (l) {
+    return l.code === dealer.code && l.approve !== 'NO' && l.hash && l.hash === pinHash_(dealer.code, l.salt, pin);
+  });
+  const ok = match.filter(function (l) { return l.approve === 'YES'; })[0];
+  if (!ok) {
+    if (match.length) return { ok: false, code: 'PENDING' };
+    cache.put(key, String(wrong + 1), LOCK_MINUTES * 60);
+    return { ok: false, code: 'BAD_LOGIN' };
+  }
+  cache.remove(key);
+  sh.getRange(ok.row, L.last).setValue(new Date());
+
+  // After login the phone uses the same token as the private link, so "Replace link" also logs phones out.
+  let token = dealer.token;
+  if (!token) {
+    token = newToken_();
+    sheet_(SH.dealers).getRange(dealer.row, D.token, 1, 2).setNumberFormat('@').setValues([[token, link_(baseUrl_(), token)]]);
+  }
+  return { ok: true, token: token };
+}
+
+function dealerByCode_(code) {
+  const want = String(code || '').trim().toUpperCase();
+  if (!want || want.length > 40) return null;
+  const rows = readRows_(SH.dealers, DEALER_HEADERS.length);
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i], own = String(r[D.code - 1]).trim();
+    if (own.toUpperCase() !== want) continue;
+    if (!isActive_(r[D.active - 1])) return null;
+    return { row: i + 2, code: own, name: String(r[D.name - 1]).trim(), token: String(r[D.token - 1]).trim(), phone: cleanPhone_(r[D.phone - 1]) };
+  }
+  return null;
+}
+
+function loginRows_() {
+  return readRows_(SH.logins, LOGIN_HEADERS.length).map(function (r, i) {
+    return {
+      row: i + 2, code: String(r[L.code - 1]).trim(), phone: String(r[L.phone - 1]),
+      approve: String(r[L.approve - 1]).trim().toUpperCase() || 'PENDING',
+      salt: String(r[L.salt - 1]), hash: String(r[L.hash - 1])
+    };
+  }).filter(function (l) { return l.code; });
+}
+
+/** Creates the Logins tab when it is missing, so an older Sheet works without running setup again. */
+function loginSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  return ss.getSheetByName(SH.logins) || setupLogins_(ss);
+}
+
+function setupLogins_(ss) {
+  const sh = ensureSheet_(ss, SH.logins, LOGIN_HEADERS);
+  sh.getRange('F2:F').setDataValidation(list_(['Pending', 'Yes', 'No']));
+  sh.setConditionalFormatRules([
+    rule_('=$F2="Pending"', '#fff3d6', sh.getRange('A2:G')),
+    rule_('=$E2="DIFFERENT"', '#f8d0cd', sh.getRange('E2:E'))
+  ]);
+  widths_(sh, [130, 100, 220, 110, 170, 90, 130]);
+  sh.hideColumns(L.salt, 2);
+  return sh;
+}
+
+/** The PIN is never saved. The key is kept outside the Sheet, so people who see the Sheet cannot work the PIN out. */
+function pinHash_(code, salt, pin) {
+  const props = PropertiesService.getScriptProperties();
+  let key = props.getProperty('PIN_KEY');
+  if (!key) { key = Utilities.getUuid() + Utilities.getUuid(); props.setProperty('PIN_KEY', key); }
+  return Utilities.base64Encode(Utilities.computeHmacSha256Signature(code + '|' + salt + '|' + pin, key));
+}
+
+function goodPin_(pin) {
+  return typeof pin === 'string' && /^\d{6}$/.test(pin) && !/^(\d)\1+$/.test(pin) &&
+    '01234567890'.indexOf(pin) < 0 && '09876543210'.indexOf(pin) < 0;
+}
+
+/** 077 123 4567, +94771234567 and 771234567 all become 0771234567. */
+function cleanPhone_(v) {
+  const p = String(v || '').replace(/\D/g, '').replace(/^(0094|94|0)?(?=\d{9}$)/, '0');
+  return /^0\d{9}$/.test(p) ? p : '';
+}
+
+function baseUrl_() { return String(sheet_(SH.settings).getRange('B2').getValue()).trim(); }
+
+/* ===================== Complaints ===================== */
 
 function openComplaint_(req, dealer) {
   const requestId = String(req.requestId || '');
@@ -323,10 +461,12 @@ function setup() {
   ss.setSpreadsheetTimeZone(TZ);
 
   const dealers = ensureSheet_(ss, SH.dealers, DEALER_HEADERS);
-  dealers.getRange('A2:F').setNumberFormat('@');
+  dealers.getRange('A2:G').setNumberFormat('@');
   dealers.getRange('C2:C').setDataValidation(list_(['Both', '2W', '3W']));
   dealers.getRange('D2:D').setDataValidation(list_(['Yes', 'No']));
-  widths_(dealers, [110, 240, 110, 70, 140, 420]);
+  widths_(dealers, [110, 240, 110, 70, 140, 420, 110]);
+
+  setupLogins_(ss);
 
   const isNew = !ss.getSheetByName(SH.problems);
   const problems = ensureSheet_(ss, SH.problems, ['Problem (English)', 'Problem (Sinhala)', '2W / 3W / Both', 'Problem (Tamil)']);
@@ -370,7 +510,7 @@ function setup() {
   rebuildSummary();
 
   // Tab order, and remove the empty default tab.
-  [SH.summary, SH.overdue, SH.complaints, SH.dealers, SH.problems, SH.settings].forEach(function (name, i) {
+  [SH.summary, SH.overdue, SH.complaints, SH.dealers, SH.logins, SH.problems, SH.settings].forEach(function (name, i) {
     ss.setActiveSheet(ss.getSheetByName(name));
     ss.moveActiveSheet(i + 1);
   });
@@ -383,7 +523,7 @@ function setup() {
 /** Creates a token and link for every dealer that has none. Existing links do not change. */
 function createDealerLinks() {
   const ui = SpreadsheetApp.getUi();
-  const base = String(sheet_(SH.settings).getRange('B2').getValue()).trim();
+  const base = baseUrl_();
   if (!/^https:\/\/\S+$/.test(base)) {
     ui.alert('Type the dealer page URL in the Settings tab first (cell B2).');
     return;
@@ -416,9 +556,9 @@ function replaceSelectedLink() {
   const code = sh.getName() === SH.dealers && row > 1 ? String(sh.getRange(row, D.code).getValue()).trim() : '';
   if (!code) { ui.alert('Click the dealer\'s row in the Dealers tab first.'); return; }
   const name = sh.getRange(row, D.name).getValue();
-  if (ui.alert('Replace the link of ' + name + '? The old link will stop working.', ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  if (ui.alert('Replace the link of ' + name + '? The old link stops working and phones that are logged in must log in again.', ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
   const token = newToken_();
-  const base = String(sheet_(SH.settings).getRange('B2').getValue()).trim();
+  const base = baseUrl_();
   sh.getRange(row, D.token, 1, 2).setNumberFormat('@').setValues([[token, link_(base, token)]]);
 }
 
@@ -500,6 +640,7 @@ function ensureSheet_(ss, name, headers) {
   sh.setFrozenRows(1);
   return sh;
 }
+function rule_(formula, color, range) { return SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(formula).setBackground(color).setRanges([range]).build(); }
 function head_(range) { range.setBackground('#1b3a7a').setFontColor('#ffffff').setFontWeight('bold').setWrap(true).setVerticalAlignment('middle'); }
 function widths_(sh, w) { w.forEach(function (px, i) { sh.setColumnWidth(i + 1, px); }); }
 function list_(values) { return SpreadsheetApp.newDataValidation().requireValueInList(values, true).setAllowInvalid(false).build(); }
