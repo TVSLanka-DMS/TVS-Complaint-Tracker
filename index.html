@@ -75,11 +75,43 @@ dialog .row>*{flex:1}
 .box i{position:absolute;width:18px;height:18px;border-radius:50%;background:#f2a900;border:2px solid #fff;transform:translate(-90%,-90%)}
 .box i:nth-child(2){left:100%;transform:translate(-10%,-90%)}.box i:nth-child(3){top:100%;transform:translate(-90%,-10%)}.box i:nth-child(4){left:100%;top:100%;transform:translate(-10%,-10%)}.box i:nth-child(2n+1){left:0}.box i:nth-child(-n+2){top:0}
 .full{text-align:center;padding:60px 20px;font-size:18px}
+.road{position:relative;height:36px;max-width:560px;margin:0 auto;overflow:hidden;pointer-events:none}
+.road::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:2px;background:repeating-linear-gradient(90deg,#ffffff8c 0 14px,transparent 14px 24px)}
+.palms{position:absolute;right:0;bottom:5px;width:100%;height:28px;opacity:.22}
+.ride{position:absolute;left:0;bottom:4px;height:32px;width:54px;will-change:transform}
+.ride svg{display:block;height:100%;width:100%;overflow:visible}
+.wheel{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:no-preference){
+.wheel{animation:spin .7s linear infinite}
+.body{animation:bump .45s ease-in-out infinite alternate}
+.opt,.main,.done,.alt,.cam{transition:transform .12s,background-color .15s,color .15s,border-color .15s}
+.opt:active,.main:active,.done:active,.alt:active,.cam:active{transform:scale(.95)}
+#openPane,#closePane{animation:fade .22s ease-out}
+.toast{animation:up .25s cubic-bezier(.2,1.3,.5,1)}
+dialog[open]{animation:fade .18s ease-out}
+.warn{animation:fade .25s ease-out}
+.card.gone{transform:translateX(110%);opacity:0;transition:transform .24s ease-in,opacity .24s}
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bump{to{transform:translateY(-.8px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
 </style>
 </head>
 <body>
 <header id="head" hidden>
   <div class="top"><b id="dealer">TVS Complaints</b><div class="langs" id="langs"></div></div>
+  <div class="road" aria-hidden="true">
+    <svg class="palms" viewBox="0 0 360 28" preserveAspectRatio="xMaxYMax slice" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M52 28Q54 19.0 53 10M53 10q-6-3-9 2M53 10q6-3 9 2M53 10q-3-5-8-4M53 10q3-5 8-4"/><path d="M70 28Q72 21.5 71 15M71 15q-6-3-9 2M71 15q6-3 9 2M71 15q-3-5-8-4M71 15q3-5 8-4"/><path d="M196 28Q198 18.0 197 8M197 8q-6-3-9 2M197 8q6-3 9 2M197 8q-3-5-8-4M197 8q3-5 8-4"/><path d="M300 28Q302 20.5 301 13M301 13q-6-3-9 2M301 13q6-3 9 2M301 13q-3-5-8-4M301 13q3-5 8-4"/><path d="M322 28Q324 18.0 323 8M323 8q-6-3-9 2M323 8q6-3 9 2M323 8q-3-5-8-4M323 8q3-5 8-4"/></svg>
+    <div class="ride" id="ride"><svg id="bike" viewBox="0 -7 64 45"><g class="wheel"><circle cx="12" cy="29" r="7.5" fill="#0c1830" stroke="#fff" stroke-width="2"/><path d="M5.5 29h13.0M12 22.5v13.0" stroke="#b9c7e2" stroke-width="1"/></g><g class="wheel"><circle cx="51" cy="29" r="7.5" fill="#0c1830" stroke="#fff" stroke-width="2"/><path d="M44.5 29h13.0M51 22.5v13.0" stroke="#b9c7e2" stroke-width="1"/></g><g class="body" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 29 27 27M51 29 44 13" stroke="#cfd9ec" stroke-width="2.6"/><path d="M22 23h14l-2 7H25z" fill="#8fa0c0"/><path d="M9 29h15" stroke="#8fa0c0" stroke-width="2.4"/>
+      <path d="M7 17 24 18.5 30 14 42 13 45 17 37 23H23L16 20z" fill="#e5332a"/><path d="M9 16.5 27 17" stroke="#0c1830" stroke-width="3"/>
+      <path d="M44 13 40 9.5" stroke="#fff" stroke-width="2"/><circle cx="46.5" cy="15" r="2.3" fill="#ffd34d"/>
+      <path d="M22 15.5 32 20 30 27" stroke="#22345e" stroke-width="4"/><path d="M22 15 26 6" stroke="#f2a900" stroke-width="6.5"/><path d="M26 7 33 11 40 9.5" stroke="#f2a900" stroke-width="3"/>
+      <circle cx="29" cy="0" r="4.8" fill="#fff"/><path d="M29.5 0h4.200" stroke="#0c1830" stroke-width="2.6"/></g></svg><svg id="tuk" viewBox="0 0 64 38" hidden><g class="wheel"><circle cx="15" cy="31" r="5.5" fill="#0c1830" stroke="#fff" stroke-width="2"/><path d="M10.5 31h9.0M15 26.5v9.0" stroke="#b9c7e2" stroke-width="1"/></g><g class="wheel"><circle cx="52" cy="31" r="5.5" fill="#0c1830" stroke="#fff" stroke-width="2"/><path d="M47.5 31h9.0M52 26.5v9.0" stroke="#b9c7e2" stroke-width="1"/></g><g class="body" stroke-linejoin="round">
+      <path d="M5 30V9Q5 2 12 2H39Q43 2 45 6L51 18 58 21Q60 23 59 28L46 27 43 31H22A8 8 0 0 0 7 30z" fill="#e5332a"/><path d="M5 9Q5 2 12 2H39Q43 2 45 6L46 8H5z" fill="#0c1830"/>
+      <path d="M36 9H45L49.5 18H36z" fill="#cfe3ff"/><path d="M12 9H32V19H12z" fill="#22345e"/><circle cx="29" cy="12" r="3" fill="#f5c9a0"/><path d="M25 19Q25 15 29 15 32 15 32 19z" fill="#f2a900"/><circle cx="58" cy="23.5" r="2" fill="#ffd34d"/></g></svg></div>
+  </div>
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="tabOpen" aria-selected="true"></button>
     <button type="button" role="tab" id="tabClose" aria-selected="false"></button>
@@ -239,8 +271,23 @@ function cleanVehicle(kind, raw) {
 const same = (c, kind, v) => c.kind === kind && (c.vehicle === v ||
   (kind === 'Frame' && c.vehicle.length !== v.length && c.vehicle.slice(-6) === v.slice(-6)));
 
+/* ---------- the little bike: cruises slowly, speeds up while the page talks to the Sheet ---------- */
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+let ride = null, busy = 0;
+function startRide() {
+  if (ride) ride.cancel();
+  ride = null;
+  if (calm.matches || !$('ride').animate) { $('ride').style.transform = 'translateX(14px)'; return; }
+  const road = $('ride').parentElement.clientWidth;
+  ride = $('ride').animate([{ transform: 'translateX(-60px)' }, { transform: `translateX(${road + 6}px)` }], { duration: 9000, iterations: Infinity });
+  ride.currentTime = 1200;   // already in view when the page opens
+  speed();
+}
+function speed() { if (ride) ride.updatePlaybackRate(busy ? 4 : 1); }
+
 /* ---------- server ---------- */
 async function api(action, data) {
+  busy++; speed();
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 45000);
   try {
     // No custom headers: a plain-text POST avoids the CORS preflight that Apps Script cannot answer.
@@ -248,7 +295,7 @@ async function api(action, data) {
     const text = await r.text();
     try { return JSON.parse(text); } catch (e) { return { ok: false, code: 'SERVER' }; }
   } catch (e) { return { ok: false, code: 'NETWORK' }; }
-  finally { clearTimeout(timer); }
+  finally { clearTimeout(timer); setTimeout(() => { busy--; speed(); }, 700); }
 }
 const errText = r => t().e[r.code] || t().e.SERVER;
 
@@ -291,6 +338,7 @@ function render() {
   $('veh').setAttribute('aria-label', form.kind === 'Bike' ? L.bike : L.frame);
   $('cam').textContent = L.photo;
   options($('types'), (dealerTypes === 'Both' ? ['2W', '3W'] : [dealerTypes]).map(x => [x, form.type === x, () => { form.type = x; render(); }]));
+  $('bike').toggleAttribute('hidden', form.type === '3W'); $('tuk').toggleAttribute('hidden', form.type !== '3W');
   const shown = problems.filter(p => !form.type || p.types === 'Both' || p.types === form.type);
   form.problems.forEach(p => { if (!shown.some(x => x.en === p)) form.problems.delete(p); });
   options($('probs'), shown.map(p => [nameOf(p), form.problems.has(p.en), () => {
@@ -328,7 +376,7 @@ function renderList() {
   const q = $('find').hidden ? '' : $('find').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
   const rows = open.filter(c => c.vehicle.replace('-', '').includes(q)).sort((a, b) => a.received < b.received ? -1 : 1);
   box.replaceChildren(...rows.map(c => {
-    const n = daysOpen(c.received), card = el('article', 'card' + (n > OVERDUE_DAYS ? ' late' : ''));
+    const n = daysOpen(c.received), card = el('article', 'card' + (n > OVERDUE_DAYS ? ' late' : '')); card.dataset.id = c.id;
     const hd = el('div', 'hd'); hd.append(el('h3', '', c.vehicle), el('span', 'days', L.days(n)));
     const row = el('div', 'row'), done = el('button', 'done', c.busy ? L.saving : L.solvedToday), alt = el('button', 'alt', L.otherDate);
     done.disabled = alt.disabled = !!c.busy;
@@ -399,7 +447,10 @@ async function closeIt(c, solved) {
   const r = await api('close', { id: c.id, solved });
   c.busy = false;
   if (!r.ok) { if (r.code === 'NOT_FOUND') load(); renderList(); return toast(errText(r), { bad: true }); }
-  changes++; open = open.filter(x => x.id !== c.id); render();
+  changes++; open = open.filter(x => x.id !== c.id);
+  const card = [...$('list').children].find(e => e.dataset.id === c.id);
+  if (card && !calm.matches) { card.classList.add('gone'); await new Promise(z => setTimeout(z, 240)); }
+  render();
   toast(`✓ ${t().closed}: ${c.vehicle}`, { label: t().undo, fn: async () => {
     const u = await api('reopen', { id: c.id });
     if (!u.ok) return toast(errText(u), { bad: true });
@@ -536,7 +587,7 @@ window.addEventListener('hashchange', () => location.reload());
 
 if (!API_URL) showFull('notSet');
 else if (!/^t[0-9a-f]{64}$/.test(token)) showFull('badLink');
-else { $('head').hidden = false; tab(true); render(); load(); }
+else { $('head').hidden = false; tab(true); render(); startRide(); load(); window.addEventListener('resize', startRide); calm.addEventListener('change', startRide); }
 </script>
 </body>
 </html>
