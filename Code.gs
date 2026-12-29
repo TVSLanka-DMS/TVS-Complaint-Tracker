@@ -40,21 +40,21 @@ const D = { code: 1, name: 2, types: 3, active: 4, token: 5, link: 6 };
 const DEALER_HEADERS = ['Dealer Code', 'Dealer Name', 'Vehicle Types', 'Active', 'Token (secret)', 'Private Link'];
 
 const DEFAULT_PROBLEMS = [
-  ['Engine', 'එන්ජිම', 'Both'],
-  ['Starting', 'ස්ටාර්ට් වීම', 'Both'],
-  ['Brakes', 'බ්‍රේක්', 'Both'],
-  ['Clutch / Gear', 'ක්ලච් / ගියර්', 'Both'],
-  ['Electrical', 'විදුලි පද්ධතිය', 'Both'],
-  ['Battery', 'බැටරිය', 'Both'],
-  ['Suspension', 'සස්පෙන්ෂන්', 'Both'],
-  ['Steering', 'සුක්කානම', 'Both'],
-  ['Tyre / Wheel', 'ටයර් / රෝද', 'Both'],
-  ['Chain', 'චේන් එක', '2W'],
-  ['Fuel use', 'ඉන්ධන වැය', 'Both'],
-  ['Oil leak', 'ඔයිල් කාන්දුව', 'Both'],
-  ['Noise', 'ශබ්දය', 'Both'],
-  ['Body / Paint', 'බොඩි / පේන්ට්', 'Both'],
-  ['Other', 'වෙනත්', 'Both']
+  ['Engine', 'එන්ජිම', 'Both', 'இன்ஜின்'],
+  ['Starting', 'ස්ටාර්ට් වීම', 'Both', 'ஸ்டார்ட் ஆவது'],
+  ['Brakes', 'බ්‍රේක්', 'Both', 'பிரேக்'],
+  ['Clutch / Gear', 'ක්ලච් / ගියර්', 'Both', 'கிளட்ச் / கியர்'],
+  ['Electrical', 'විදුලි පද්ධතිය', 'Both', 'மின் அமைப்பு'],
+  ['Battery', 'බැටරිය', 'Both', 'பேட்டரி'],
+  ['Suspension', 'සස්පෙන්ෂන්', 'Both', 'சஸ்பென்ஷன்'],
+  ['Steering', 'සුක්කානම', 'Both', 'ஸ்டீயரிங்'],
+  ['Tyre / Wheel', 'ටයර් / රෝද', 'Both', 'டயர் / சக்கரம்'],
+  ['Chain', 'චේන් එක', '2W', 'செயின்'],
+  ['Fuel use', 'ඉන්ධන වැය', 'Both', 'எரிபொருள் செலவு'],
+  ['Oil leak', 'ඔයිල් කාන්දුව', 'Both', 'ஆயில் கசிவு'],
+  ['Noise', 'ශබ්දය', 'Both', 'சத்தம்'],
+  ['Body / Paint', 'බොඩි / පේන්ට්', 'Both', 'பாடி / பெயிண்ட்'],
+  ['Other', 'වෙනත්', 'Both', 'மற்றவை']
 ];
 
 /* ===================== Web API ===================== */
@@ -213,9 +213,9 @@ function normTypes_(v) {
 }
 
 function problems_() {
-  return readRows_(SH.problems, 3)
+  return readRows_(SH.problems, 4)
     .filter(function (r) { return String(r[0]).trim(); })
-    .map(function (r) { return { en: String(r[0]).trim(), si: String(r[1]).trim(), types: normTypes_(r[2]) }; });
+    .map(function (r) { return { en: String(r[0]).trim(), si: String(r[1]).trim(), types: normTypes_(r[2]), ta: String(r[3]).trim() }; });
 }
 
 function readRows_(name, width) {
@@ -329,10 +329,18 @@ function setup() {
   widths_(dealers, [110, 240, 110, 70, 140, 420]);
 
   const isNew = !ss.getSheetByName(SH.problems);
-  const problems = ensureSheet_(ss, SH.problems, ['Problem (English)', 'Problem (Sinhala)', '2W / 3W / Both']);
-  if (isNew) problems.getRange(2, 1, DEFAULT_PROBLEMS.length, 3).setValues(DEFAULT_PROBLEMS);
+  const problems = ensureSheet_(ss, SH.problems, ['Problem (English)', 'Problem (Sinhala)', '2W / 3W / Both', 'Problem (Tamil)']);
+  if (isNew) {
+    problems.getRange(2, 1, DEFAULT_PROBLEMS.length, 4).setValues(DEFAULT_PROBLEMS);
+  } else {
+    // A Sheet from before Tamil was added: fill only the empty Tamil names we know.
+    readRows_(SH.problems, 4).forEach(function (r, i) {
+      const known = DEFAULT_PROBLEMS.filter(function (p) { return p[0] === String(r[0]).trim(); })[0];
+      if (known && !r[3]) problems.getRange(i + 2, 4).setValue(known[3]);
+    });
+  }
   problems.getRange('C2:C').setDataValidation(list_(['Both', '2W', '3W']));
-  widths_(problems, [180, 180, 130]);
+  widths_(problems, [180, 180, 130, 180]);
 
   const settings = ensureSheet_(ss, SH.settings, ['Setting', 'Value']);
   if (!settings.getRange('A2').getValue()) {

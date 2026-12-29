@@ -13,7 +13,7 @@
 :root{--blue:#1b3a7a;--ink:#16202e;--mute:#5a6678;--line:#cdd5e0;--bg:#f2f5f9;--red:#b42318;--green:#11713f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Noto Sans Sinhala",Roboto,sans-serif;padding-bottom:96px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Noto Sans Sinhala","Noto Sans Tamil",Roboto,sans-serif;padding-bottom:96px}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:3px solid #f2a900;outline-offset:1px}
@@ -21,7 +21,9 @@ header{background:var(--blue);color:#fff;position:sticky;top:0;z-index:5}
 .top,.tabs,main{max-width:560px;margin:0 auto}
 .top{display:flex;align-items:center;gap:12px;padding:8px 14px}
 .top b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
-.lang{background:none;border:1px solid #ffffff80;border-radius:8px;min-height:36px;padding:0 12px}
+.langs{display:flex;gap:4px;flex:none}
+.langs button{background:none;border:1px solid #ffffff80;border-radius:8px;min-height:40px;min-width:44px;padding:0 6px;font-size:14px}
+.langs [aria-pressed=true]{background:#fff;color:var(--blue);font-weight:700}
 .tabs{display:flex}
 .tabs button{flex:1;background:none;border:0;border-bottom:4px solid transparent;color:#d5dff2;min-height:46px;font-weight:600}
 .tabs [aria-selected=true]{color:#fff;border-color:#f2a900}
@@ -33,6 +35,7 @@ main{padding:14px}
 .opt{background:#fff;border:1.5px solid var(--line);border-radius:10px;min-height:48px;padding:6px;line-height:1.2;overflow-wrap:anywhere}
 .big .opt{min-height:56px;font-size:20px;font-weight:700}
 .grid .opt{font-size:14.5px}
+:lang(ta) .grid .opt{font-size:13px;padding:6px 3px}
 .opt[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 .row{display:flex;gap:8px}
 input[type=text],input[type=date]{width:100%;min-width:0;min-height:52px;border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:8px 12px}
@@ -59,21 +62,24 @@ input[type=text],input[type=date]{width:100%;min-width:0;min-height:52px;border:
 .toast.bad{background:var(--red)}
 .toast span{flex:1}
 .toast button{background:#fff;color:var(--ink);border:0;border-radius:8px;min-height:40px;padding:0 14px;font-weight:700}
-dialog{border:0;border-radius:14px;padding:16px;width:min(94vw,520px);color:var(--ink)}
+dialog{max-height:96vh;overflow:auto;border:0;border-radius:14px;padding:16px;width:min(94vw,520px);color:var(--ink)}
 dialog::backdrop{background:#0b1424b0}
 dialog h2{margin:0 0 8px;font-size:20px}
 dialog .row{margin-top:14px}
 dialog .row>*{flex:1}
 .shot{position:relative;touch-action:none;margin:0 0 10px;user-select:none;-webkit-user-select:none;text-align:center;background:#222;border-radius:8px;overflow:hidden}
-.shot div.w{position:relative;display:inline-block;vertical-align:top}
-.shot img{display:block;max-width:100%;max-height:42vh;pointer-events:none}
-.box{position:absolute;border:3px solid #f2a900;background:#f2a90030}
+.shot div.w{overflow:hidden;position:relative;display:inline-block;vertical-align:top}
+.shot canvas{display:block;max-width:100%;max-height:44vh;pointer-events:none}
+#strip{display:block;max-width:100%;max-height:90px;margin:10px auto 6px;border-radius:6px}
+.box{position:absolute;border:2px solid #f2a900;box-shadow:0 0 0 4000px #0009}
+.box i{position:absolute;width:18px;height:18px;border-radius:50%;background:#f2a900;border:2px solid #fff;transform:translate(-90%,-90%)}
+.box i:nth-child(2){left:100%;transform:translate(-10%,-90%)}.box i:nth-child(3){top:100%;transform:translate(-90%,-10%)}.box i:nth-child(4){left:100%;top:100%;transform:translate(-10%,-10%)}.box i:nth-child(2n+1){left:0}.box i:nth-child(-n+2){top:0}
 .full{text-align:center;padding:60px 20px;font-size:18px}
 </style>
 </head>
 <body>
 <header id="head" hidden>
-  <div class="top"><b id="dealer">TVS Complaints</b><button class="lang" id="lang" type="button"></button></div>
+  <div class="top"><b id="dealer">TVS Complaints</b><div class="langs" id="langs"></div></div>
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="tabOpen" aria-selected="true"></button>
     <button type="button" role="tab" id="tabClose" aria-selected="false"></button>
@@ -119,7 +125,9 @@ dialog .row>*{flex:1}
   <div class="row"><button type="button" class="alt" id="dupNo" data-t="cancel"></button><button type="button" class="done" id="dupYes" data-t="saveAnyway"></button></div></dialog>
 
 <dialog id="ocrDlg"><h2 data-t="ocrTitle"></h2>
-  <div class="shot"><div class="w" id="shot"><img id="shotImg" alt=""><div class="box" id="box" hidden></div></div></div>
+  <div class="shot"><div class="w" id="shot"><canvas id="shotCv" width="1" height="1"></canvas><div class="box" id="box" hidden><i></i><i></i><i></i><i></i></div></div></div>
+  <div class="row" style="margin-top:0"><button type="button" class="alt" id="ocrTurn" data-t="rotate"></button><button type="button" class="done" id="ocrRead" data-t="read" style="flex:2;background:var(--blue)"></button></div>
+  <canvas id="strip" hidden></canvas>
   <p class="hint" id="ocrHint" aria-live="polite"></p>
   <input type="text" id="ocrText" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="24" data-l="frameNo">
   <div class="row"><button type="button" class="alt" id="ocrNo" data-t="cancel"></button><button type="button" class="done" id="ocrYes" data-t="ocrUse"></button></div></dialog>
@@ -135,7 +143,7 @@ const $ = id => document.getElementById(id);
 
 const T = {
   si: {
-    other: 'English', tabOpen: 'නව පැමිණිල්ල', tabClose: 'විවෘත පැමිණිලි', bike: 'බයික් / වාහන අංකය', frame: 'ෆ්‍රේම් අංකය',
+    tabOpen: 'නව පැමිණිල්ල', tabClose: 'විවෘත පැමිණිලි', bike: 'බයික් / වාහන අංකය', frame: 'ෆ්‍රේම් අංකය',
     bikePh: 'BCD-1234', framePh: 'අංක 17 ම හෝ අවසන් 6', photo: 'ඡායාරූපය', problem: 'ගැටලුව (එකක් හෝ කිහිපයක්)',
     note: 'ගැටලුව කෙටියෙන් ලියන්න', received: 'පැමිණිල්ල ලැබුණු දිනය', today: 'අද', yesterday: 'ඊයේ', otherDate: 'වෙනත් දිනයක්',
     save: 'සුරකින්න', saving: 'සුරකිමින්…', saved: 'සුරැකුණා', chars: n => `අකුරු/ඉලක්කම් ${n} යි. 17ක් හෝ අවසන් 6 අවශ්‍යයි.`,
@@ -144,16 +152,35 @@ const T = {
     days: n => n === 0 ? 'අද' : `දින ${n}`, since: d => `ලැබුණේ ${d}`,
     dupTitle: 'දැනටමත් විවෘත පැමිණිල්ලක් ඇත', dupOwn: (d, p) => `මෙම වාහනයට ඔබේ විවෘත පැමිණිල්ලක් ඇත. ලැබුණේ ${d}${p ? ' (' + p + ')' : ''}.`,
     dupOther: d => `මෙම වාහනයට වෙනත් ඩීලර් කෙනෙකුගේ විවෘත පැමිණිල්ලක් ඇත. ලැබුණේ ${d}.`, cancel: 'අවලංගු කරන්න', saveAnyway: 'කෙසේ වෙතත් සුරකින්න',
-    ocrTitle: 'ෆ්‍රේම් අංකය පරීක්ෂා කරන්න', ocrRun: 'අංකය කියවමින්…', ocrOk: 'ඡායාරූපය සමඟ සසඳන්න. වැරදි නම් නිවැරදි කරන්න.',
-    ocrBad: 'පැහැදිලිව කියවිය නොහැකි විය. ඡායාරූපයේ අංකය මත ඇඟිල්ලෙන් කොටුවක් අඳින්න, නැත්නම් ටයිප් කරන්න.',
+    ocrTitle: 'ෆ්‍රේම් අංකය තෝරන්න', cropHelp: 'කොටුව අංකය උඩට ගන්න. කොන් වලින් ඇද ලොකු කුඩා කරන්න.', rotate: 'හරවන්න', read: 'අංකය කියවන්න', ocrRun: 'අංකය කියවමින්…', ocrOk: 'ඡායාරූපය සමඟ සසඳන්න. වැරදි නම් නිවැරදි කරන්න.',
+    ocrBad: 'පැහැදිලිව කියවිය නොහැකි විය. කොටුව අංකය උඩට විතරක් ගෙන නැවත කියවන්න, නැත්නම් ටයිප් කරන්න.',
     ocrFail: 'ඡායාරූපය කියවිය නොහැක. අංකය ටයිප් කරන්න.', ocrUse: 'අංකය හරි', frameNo: 'ෆ්‍රේම් අංකය',
     badLink: 'මෙම ලින්ක් එක වලංගු නැත. TVS Lanka වෙතින් ඔබේ ලින්ක් එක නැවත ලබාගන්න.', notSet: 'API_URL තවම index.html හි සකසා නැත.', retry: 'නැවත උත්සාහ කරන්න',
     e: { NETWORK: 'සම්බන්ධතාවය නැත. නැවත උත්සාහ කරන්න.', SERVER: 'සේවාදායකයේ දෝෂයක්. නැවත උත්සාහ කරන්න.', BUSY: 'පද්ධතිය කාර්යබහුලයි. නැවත උත්සාහ කරන්න.',
       BAD_VEHICLE: 'වාහන අංකය නිවැරදි නැත.', BAD_TYPE: '2W හෝ 3W තෝරන්න.', BAD_PROBLEM: 'ගැටලුව තෝරන්න.', BAD_DATE: 'දිනය නිවැරදි නැත.',
       NOT_FOUND: 'පැමිණිල්ල හමු නොවීය.', TOO_LATE: 'දැන් අහෝසි කළ නොහැක. TVS Lanka අමතන්න.' }
   },
+  ta: {
+    tabOpen: 'புதிய புகார்', tabClose: 'திறந்த புகார்கள்', bike: 'பைக் / வாகன எண்', frame: 'பிரேம் எண்',
+    bikePh: 'BCD-1234', framePh: '17 எழுத்துகள் / கடைசி 6', photo: 'புகைப்படம்', problem: 'பிரச்சினை (ஒன்று அல்லது பல)',
+    note: 'பிரச்சினையை சுருக்கமாக எழுதவும்', received: 'புகார் கிடைத்த தேதி', today: 'இன்று', yesterday: 'நேற்று', otherDate: 'வேறு தேதி',
+    save: 'சேமி', saving: 'சேமிக்கிறது…', saved: 'சேமிக்கப்பட்டது', chars: n => `${n} எழுத்துகள் உள்ளன. 17 அல்லது கடைசி 6 தேவை.`,
+    solvedToday: 'இன்று தீர்ந்தது', solvedOn: 'இந்தத் தேதியில் தீர்ந்தது', closed: 'தீர்ந்ததாகக் குறிக்கப்பட்டது', undo: 'ரத்து செய்', undone: 'மீண்டும் திறக்கப்பட்டது',
+    none: 'திறந்த புகார்கள் இல்லை.', loading: 'ஏற்றுகிறது…', find: 'எண்ணால் தேடவும்',
+    days: n => n === 0 ? 'இன்று' : n === 1 ? '1 நாள்' : `${n} நாட்கள்`, since: d => `கிடைத்தது ${d}`,
+    dupTitle: 'ஏற்கனவே ஒரு திறந்த புகார் உள்ளது', dupOwn: (d, p) => `இந்த வாகனத்திற்கு உங்களிடம் ஒரு திறந்த புகார் உள்ளது. கிடைத்த தேதி ${d}${p ? ' (' + p + ')' : ''}.`,
+    dupOther: d => `இந்த வாகனத்திற்கு வேறொரு டீலரிடம் திறந்த புகார் உள்ளது. கிடைத்த தேதி ${d}.`, cancel: 'வேண்டாம்', saveAnyway: 'பரவாயில்லை, சேமி',
+    ocrTitle: 'பிரேம் எண்ணைத் தேர்ந்தெடுக்கவும்', cropHelp: 'பெட்டியை எண்ணின் மேல் வைக்கவும். மூலைகளை இழுத்து அளவை மாற்றவும்.', rotate: 'திருப்பு', read: 'எண்ணைப் படி',
+    ocrRun: 'எண்ணைப் படிக்கிறது…', ocrOk: 'புகைப்படத்துடன் ஒப்பிடவும். தவறு இருந்தால் திருத்தவும்.',
+    ocrBad: 'தெளிவாகப் படிக்க முடியவில்லை. பெட்டியை எண்ணின் மேல் மட்டும் வைத்து மீண்டும் படிக்கவும், அல்லது தட்டச்சு செய்யவும்.',
+    ocrFail: 'புகைப்படத்தைப் படிக்க முடியவில்லை. எண்ணைத் தட்டச்சு செய்யவும்.', ocrUse: 'எண் சரி', frameNo: 'பிரேம் எண்',
+    badLink: 'இந்த இணைப்பு செல்லாது. TVS Lanka-விடம் உங்கள் இணைப்பை மீண்டும் பெறவும்.', notSet: 'index.html இல் API_URL இன்னும் அமைக்கப்படவில்லை.', retry: 'மீண்டும் முயற்சி',
+    e: { NETWORK: 'இணைப்பு இல்லை. மீண்டும் முயற்சிக்கவும்.', SERVER: 'சர்வர் பிழை. மீண்டும் முயற்சிக்கவும்.', BUSY: 'அமைப்பு பயன்பாட்டில் உள்ளது. மீண்டும் முயற்சிக்கவும்.',
+      BAD_VEHICLE: 'வாகன எண் சரியில்லை.', BAD_TYPE: '2W அல்லது 3W தேர்ந்தெடுக்கவும்.', BAD_PROBLEM: 'பிரச்சினையைத் தேர்ந்தெடுக்கவும்.', BAD_DATE: 'தேதி சரியில்லை.',
+      NOT_FOUND: 'புகார் கிடைக்கவில்லை.', TOO_LATE: 'இப்போது ரத்து செய்ய முடியாது. TVS Lanka-வைத் தொடர்பு கொள்ளவும்.' }
+  },
   en: {
-    other: 'සිංහල', tabOpen: 'New complaint', tabClose: 'Mark solved', bike: 'Bike / vehicle no.', frame: 'Frame no.',
+    tabOpen: 'New complaint', tabClose: 'Mark solved', bike: 'Bike / vehicle no.', frame: 'Frame no.',
     bikePh: 'BCD-1234', framePh: 'All 17 or last 6', photo: 'Photo', problem: 'Problem (one or more)',
     note: 'Describe the problem briefly', received: 'Date received', today: 'Today', yesterday: 'Yesterday', otherDate: 'Other date',
     save: 'Save', saving: 'Saving…', saved: 'Saved', chars: n => `${n} characters. Needs 17, or the last 6.`,
@@ -162,8 +189,8 @@ const T = {
     days: n => n === 0 ? 'Today' : n === 1 ? '1 day' : `${n} days`, since: d => `Received ${d}`,
     dupTitle: 'There is already an open complaint', dupOwn: (d, p) => `You already have an open complaint for this vehicle, received ${d}${p ? ' (' + p + ')' : ''}.`,
     dupOther: d => `Another dealer has an open complaint for this vehicle, received ${d}.`, cancel: 'Cancel', saveAnyway: 'Save anyway',
-    ocrTitle: 'Check the frame number', ocrRun: 'Reading the number…', ocrOk: 'Compare with the photo. Correct it if it is wrong.',
-    ocrBad: 'Could not read it clearly. Draw a box over the number with your finger, or type it.',
+    ocrTitle: 'Select the frame number', cropHelp: 'Move the box over the number. Drag the corners to resize it.', rotate: 'Rotate', read: 'Read number', ocrRun: 'Reading the number…', ocrOk: 'Compare with the photo. Correct it if it is wrong.',
+    ocrBad: 'Could not read it clearly. Fit the box to the number only and read again, or type it.',
     ocrFail: 'Could not read the photo. Type the number.', ocrUse: 'Number is correct', frameNo: 'Frame number',
     badLink: 'This link is not valid. Ask TVS Lanka for your link again.', notSet: 'API_URL is not set in index.html yet.', retry: 'Try again',
     e: { NETWORK: 'No connection. Try again.', SERVER: 'Server error. Try again.', BUSY: 'The system is busy. Try again.',
@@ -173,9 +200,11 @@ const T = {
 };
 
 /* Shown at once while the real list loads from the Sheet. */
-let problems = [['Engine','එන්ජිම'],['Starting','ස්ටාර්ට් වීම'],['Brakes','බ්‍රේක්'],['Clutch / Gear','ක්ලච් / ගියර්'],['Electrical','විදුලි පද්ධතිය'],
-  ['Battery','බැටරිය'],['Suspension','සස්පෙන්ෂන්'],['Steering','සුක්කානම'],['Tyre / Wheel','ටයර් / රෝද'],['Chain','චේන් එක','2W'],['Fuel use','ඉන්ධන වැය'],
-  ['Oil leak','ඔයිල් කාන්දුව'],['Noise','ශබ්දය'],['Body / Paint','බොඩි / පේන්ට්'],['Other','වෙනත්']].map(p => ({ en: p[0], si: p[1], types: p[2] || 'Both' }));
+let problems = [['Engine','එන්ජිම','இன்ஜின்'],['Starting','ස්ටාර්ට් වීම','ஸ்டார்ட் ஆவது'],['Brakes','බ්‍රේක්','பிரேக்'],['Clutch / Gear','ක්ලච් / ගියර්','கிளட்ச் / கியர்'],['Electrical','විදුලි පද්ධතිය','மின் அமைப்பு'],
+  ['Battery','බැටරිය','பேட்டரி'],['Suspension','සස්පෙන්ෂන්','சஸ்பென்ஷன்'],['Steering','සුක්කානම','ஸ்டீயரிங்'],['Tyre / Wheel','ටයර් / රෝද','டயர் / சக்கரம்'],['Chain','චේන් එක','செயின்','2W'],['Fuel use','ඉන්ධන වැය','எரிபொருள் செலவு'],
+  ['Oil leak','ඔයිල් කාන්දුව','ஆயில் கசிவு'],['Noise','ශබ්දය','சத்தம்'],['Body / Paint','බොඩි / පේන්ට්','பாடி / பெயிண்ட்'],['Other','වෙනත්','மற்றவை']].map(p => ({ en: p[0], si: p[1], ta: p[2], types: p[3] || 'Both' }));
+const builtInTa = Object.fromEntries(problems.map(p => [p.en, p.ta]));   // used when the Sheet has no Tamil name
+const nameOf = p => lang === 'si' && p.si || lang === 'ta' && (p.ta || builtInTa[p.en]) || p.en;
 
 /* Only harmless settings are kept on the phone. The token and complaints are never stored. */
 const store = {
@@ -183,7 +212,7 @@ const store = {
   set(k, v) { try { localStorage.setItem('tvsc.' + k, JSON.stringify(v)); } catch (e) {} }
 };
 
-let lang = store.get('lang') === 'en' ? 'en' : 'si';
+let lang = Object.hasOwn(T, store.get('lang')) ? store.get('lang') : 'si';
 const cached = store.get('problems');
 if (Array.isArray(cached) && cached.length && cached.every(p => p && typeof p.en === 'string')) problems = cached;
 const t = () => T[lang];
@@ -253,7 +282,8 @@ function render() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = L[e.dataset.t]);
   document.querySelectorAll('[data-l]').forEach(e => e.setAttribute('aria-label', L[e.dataset.l]));
-  $('lang').textContent = L.other;
+  options($('langs'), [['si', 'සිං'], ['ta', 'தமி'], ['en', 'EN']].map(([k, l]) => [l, lang === k, () => { lang = k; store.set('lang', k); render(); }]));
+  [...$('langs').children].forEach((b, i) => { b.className = ''; b.setAttribute('aria-label', ['සිංහල', 'தமிழ்', 'English'][i]); });
   $('tabOpen').textContent = L.tabOpen;
   $('tabClose').textContent = L.tabClose + (open && open.length ? ` (${open.length})` : '');
   options($('kinds'), [['Bike', L.bike], ['Frame', L.frame]].map(([k, l]) => [l, form.kind === k, () => { form.kind = k; render(); $('veh').focus(); }]));
@@ -263,7 +293,7 @@ function render() {
   options($('types'), (dealerTypes === 'Both' ? ['2W', '3W'] : [dealerTypes]).map(x => [x, form.type === x, () => { form.type = x; render(); }]));
   const shown = problems.filter(p => !form.type || p.types === 'Both' || p.types === form.type);
   form.problems.forEach(p => { if (!shown.some(x => x.en === p)) form.problems.delete(p); });
-  options($('probs'), shown.map(p => [lang === 'si' && p.si || p.en, form.problems.has(p.en), () => {
+  options($('probs'), shown.map(p => [nameOf(p), form.problems.has(p.en), () => {
     form.problems.has(p.en) ? form.problems.delete(p.en) : form.problems.add(p.en); render();
     if (p.en === 'Other' && form.problems.has('Other')) $('note').focus();
   }]));
@@ -288,7 +318,7 @@ function checkVehicle() {
   $('dupInline').hidden = !d;
   if (d) $('dupInline').textContent = t().dupOwn(d.received, probText(d.problems));
 }
-const probText = s => s.split(', ').map(p => { const x = problems.find(q => q.en === p); return lang === 'si' && x && x.si || p; }).join(', ');
+const probText = s => s.split(', ').map(p => { const x = problems.find(q => q.en === p); return x ? nameOf(x) : p; }).join(', ');
 
 function renderList() {
   const L = t(), box = $('list');
@@ -379,7 +409,9 @@ async function closeIt(c, solved) {
 }
 
 /* ---------- photo to text ---------- */
-let workerP, ocrRun = 0, shotUrl, canvasFull;
+let workerP, ocrRun = 0, photo = null;
+const crop = { x: 0, y: 0, w: 1, h: 1 };   // the box, as parts (0-1) of the photo
+const ocrSay = (msg, bad) => { $('ocrHint').textContent = msg; $('ocrHint').className = 'hint' + (bad ? ' err' : ''); };
 function ocrWorker() {
   if (!workerP) workerP = (async () => {
     if (!window.Tesseract) await new Promise((ok, no) => { const s = el('script'); s.src = 'vendor/tesseract/tesseract.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
@@ -401,76 +433,99 @@ function findFrame(text) {
       if (score > top) { top = score; best = w; }
     }
   }
-  return top >= 5 ? { text: best, sure: true } : { text: best || longest.slice(0, 17), sure: false };
+  if (top >= 5) return { text: best, sure: true };
+  const s = best || longest.slice(0, 17);
+  return { text: s, sure: s.length === 17 || s.length === 6 };
 }
-async function readPhoto(crop) {
-  const run = ++ocrRun, hint = $('ocrHint');
-  hint.textContent = t().ocrRun; hint.className = 'hint'; $('shot').parentElement.setAttribute('aria-busy', 'true');
+/* Reads only what is inside the box. */
+async function readPhoto() {
+  if (!photo) return;
+  const run = ++ocrRun;
+  ocrSay(t().ocrRun); $('ocrRead').disabled = true; $('ocrText').value = '';
   try {
-    const r = crop || { x: 0, y: 0, w: canvasFull.width, h: canvasFull.height };
-    const scale = Math.min(3, (crop ? 1200 : 1800) / Math.max(r.w, r.h)), c = document.createElement('canvas');
-    c.width = Math.max(1, r.w * scale); c.height = Math.max(1, r.h * scale);
+    const sw = Math.max(1, crop.w * photo.width), sh = Math.max(1, crop.h * photo.height), k = Math.min(3, 1200 / Math.max(sw, sh));
+    const c = $('strip'); c.width = Math.max(1, sw * k); c.height = Math.max(1, sh * k); c.hidden = false;
     const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
-    g.drawImage(canvasFull, r.x, r.y, r.w, r.h, 0, 0, c.width, c.height);
+    g.drawImage(photo, crop.x * photo.width, crop.y * photo.height, sw, sh, 0, 0, c.width, c.height);
     const w = await ocrWorker();
     if (run !== ocrRun) return;
-    await w.setParameters({ tessedit_pageseg_mode: crop ? '6' : '11' });   // 11 = find text anywhere, 6 = one block
+    await w.setParameters({ tessedit_pageseg_mode: '6' });   // one block of text
     const { data } = await w.recognize(c);
     if (run !== ocrRun) return;
     const f = findFrame(data.text);
     $('ocrText').value = f.text;
-    hint.textContent = f.sure ? t().ocrOk : t().ocrBad; if (!f.sure) hint.className = 'hint err';
-  } catch (e) {
-    if (run === ocrRun) { hint.textContent = t().ocrFail; hint.className = 'hint err'; }
-  }
+    ocrSay(f.sure ? t().ocrOk : t().ocrBad, !f.sure);
+    $('ocrYes').scrollIntoView({ block: 'nearest' });
+  } catch (e) { if (run === ocrRun) ocrSay(t().ocrFail, true); }
+  finally { if (run === ocrRun) $('ocrRead').disabled = false; }
+}
+function drawBox() { for (const [k, v] of [['left', crop.x], ['top', crop.y], ['width', crop.w], ['height', crop.h]]) $('box').style[k] = v * 100 + '%'; }
+function showPhoto(src, w, h, turn) {
+  const c = $('shotCv'), p = document.createElement('canvas');
+  p.width = turn ? h : w; p.height = turn ? w : h;
+  const g = p.getContext('2d');
+  if (turn) { g.translate(h, 0); g.rotate(Math.PI / 2); }
+  g.drawImage(src, 0, 0, w, h);
+  photo = p; c.width = p.width; c.height = p.height; c.getContext('2d').drawImage(p, 0, 0);
+  ocrRun++; $('ocrRead').disabled = false; $('strip').hidden = true; $('ocrText').value = '';
+  Object.assign(crop, { x: .08, w: .84, y: .4, h: .2 }); drawBox(); $('box').hidden = false;
+  ocrSay(t().cropHelp);
 }
 $('cam').onclick = () => { ocrWorker().catch(() => {}); $('file').click(); };   // start loading while the camera is open
 $('file').onchange = async () => {
   const f = $('file').files[0]; $('file').value = '';
   if (!f) return;
-  if (shotUrl) URL.revokeObjectURL(shotUrl);
-  shotUrl = URL.createObjectURL(f);
-  $('ocrText').value = ''; $('box').hidden = true; canvasFull = null;
-  $('ocrHint').textContent = t().ocrRun; $('ocrHint').className = 'hint';
-  $('shotImg').src = shotUrl; $('ocrDlg').showModal();
+  photo = null; $('box').hidden = $('strip').hidden = true; $('ocrText').value = ''; $('ocrRead').disabled = true;
+  $('shotCv').width = $('shotCv').height = 1; ocrSay(t().loading); $('ocrDlg').showModal();
+  const url = URL.createObjectURL(f), i = new Image();
   try {
-    await $('shotImg').decode();
-    const i = $('shotImg'), s = Math.min(1, 3000 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas');
-    c.width = i.naturalWidth * s; c.height = i.naturalHeight * s;
-    const g = c.getContext('2d'); g.filter = 'grayscale(1)'; g.drawImage(i, 0, 0, c.width, c.height);
-    canvasFull = c; readPhoto();
-  } catch (e) { $('ocrHint').textContent = t().ocrFail; $('ocrHint').className = 'hint err'; }
+    i.src = url; await i.decode();
+    const s = Math.min(1, 3000 / Math.max(i.naturalWidth, i.naturalHeight));
+    showPhoto(i, Math.round(i.naturalWidth * s), Math.round(i.naturalHeight * s));
+  } catch (e) { ocrSay(t().ocrFail, true); }
+  finally { URL.revokeObjectURL(url); }
 };
-{ /* draw a box over the number to read only that part */
-  const shot = $('shot'), box = $('box'); let a = null, b = null;
-  const at = e => { const r = shot.getBoundingClientRect(); return { x: Math.min(r.width, Math.max(0, e.clientX - r.left)), y: Math.min(r.height, Math.max(0, e.clientY - r.top)) }; };
-  const draw = () => Object.assign(box.style, { left: Math.min(a.x, b.x) + 'px', top: Math.min(a.y, b.y) + 'px', width: Math.abs(a.x - b.x) + 'px', height: Math.abs(a.y - b.y) + 'px' });
-  shot.onpointerdown = e => { if (!canvasFull) return; shot.setPointerCapture(e.pointerId); a = b = at(e); draw(); box.hidden = false; };
-  shot.onpointermove = e => { if (a) { b = at(e); draw(); } };
-  shot.onpointercancel = () => { a = null; box.hidden = true; };
-  shot.onpointerup = e => {
-    if (!a) return;
-    b = at(e); const w = Math.abs(a.x - b.x), h = Math.abs(a.y - b.y), k = canvasFull.width / shot.clientWidth;
-    const crop = { x: Math.min(a.x, b.x) * k, y: Math.min(a.y, b.y) * k, w: w * k, h: h * k };
-    a = null;
-    if (w < 30 || h < 8) { box.hidden = true; return; }
-    readPhoto(crop);
+$('ocrRead').onclick = readPhoto;
+$('ocrTurn').onclick = () => { if (photo) showPhoto(photo, photo.width, photo.height, true); };
+{ /* the box: drag inside to move it, drag a corner to resize it, drag outside to draw a new one */
+  const shot = $('shot'), lim = (v, a, b) => Math.min(b, Math.max(a, v)); let d = null;
+  const at = e => { const r = shot.getBoundingClientRect(); return { x: lim((e.clientX - r.left) / r.width, 0, 1), y: lim((e.clientY - r.top) / r.height, 0, 1), W: r.width, H: r.height }; };
+  shot.onpointerdown = e => {
+    if (!photo || d) return;
+    const p = at(e), near = (a, b) => Math.hypot((p.x - a) * p.W, (p.y - b) * p.H), R = crop.x + crop.w, B = crop.y + crop.h;
+    const corner = [[crop.x, crop.y, R, B], [R, crop.y, crop.x, B], [crop.x, B, R, crop.y], [R, B, crop.x, crop.y]].sort((a, b) => near(a[0], a[1]) - near(b[0], b[1]))[0];
+    const inside = p.x > crop.x && p.x < R && p.y > crop.y && p.y < B;
+    if (near(corner[0], corner[1]) < 26) d = { ax: corner[2], ay: corner[3], ox: corner[0] - p.x, oy: corner[1] - p.y };
+    else if (inside) d = { move: true, dx: p.x - crop.x, dy: p.y - crop.y };
+    else d = { ax: p.x, ay: p.y, ox: 0, oy: 0, fresh: true };
+    d.id = e.pointerId; d.before = { ...crop }; shot.setPointerCapture(e.pointerId);
+  };
+  shot.onpointermove = e => {
+    if (!d || e.pointerId !== d.id) return;
+    const p = at(e);
+    if (d.move) { crop.x = lim(p.x - d.dx, 0, 1 - crop.w); crop.y = lim(p.y - d.dy, 0, 1 - crop.h); }
+    else { const x = lim(p.x + d.ox, 0, 1), y = lim(p.y + d.oy, 0, 1); Object.assign(crop, { x: Math.min(x, d.ax), y: Math.min(y, d.ay), w: Math.abs(x - d.ax), h: Math.abs(y - d.ay) }); }
+    drawBox();
+  };
+  shot.onpointerup = shot.onpointercancel = e => {
+    if (!d || e.pointerId !== d.id) return;
+    if (crop.w * shot.clientWidth < 24 || crop.h * shot.clientHeight < 8) { Object.assign(crop, d.before); drawBox(); }   // a tap, not a box
+    d = null;
   };
 }
-$('ocrDlg').onclose = () => { ocrRun++; };
+$('ocrDlg').onclose = () => { ocrRun++; photo = null; $('shotCv').width = $('shotCv').height = 1; };
 $('ocrNo').onclick = () => $('ocrDlg').close();
 $('ocrYes').onclick = () => {
   const v = cleanVehicle('Frame', $('ocrText').value);
   if (!v) { $('ocrHint').textContent = t().chars(fixFrame($('ocrText').value).length); $('ocrHint').className = 'hint err'; return $('ocrText').focus(); }
   form.kind = 'Frame'; $('veh').value = v; $('ocrDlg').close(); render();
 };
-$('ocrText').oninput = () => { ocrRun++; $('ocrHint').textContent = t().chars(fixFrame($('ocrText').value).length); $('ocrHint').className = 'hint'; };   // typing stops a running read
+$('ocrText').oninput = () => { ocrRun++; $('ocrRead').disabled = false; $('ocrHint').textContent = t().chars(fixFrame($('ocrText').value).length); $('ocrHint').className = 'hint'; };   // typing stops a running read
 
 /* ---------- start ---------- */
 function tab(isOpen) { $('openPane').hidden = !isOpen; $('closePane').hidden = isOpen; $('tabOpen').setAttribute('aria-selected', isOpen); $('tabClose').setAttribute('aria-selected', !isOpen); window.scrollTo(0, 0); }
 $('tabOpen').onclick = () => tab(true);
 $('tabClose').onclick = () => tab(false);
-$('lang').onclick = () => { lang = lang === 'si' ? 'en' : 'si'; store.set('lang', lang); render(); };
 $('veh').oninput = checkVehicle;
 $('veh').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('veh').blur(); } };   // Enter only hides the keyboard
 $('find').oninput = renderList;
