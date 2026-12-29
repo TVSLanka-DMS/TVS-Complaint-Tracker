@@ -10,6 +10,7 @@
 const TZ = 'Asia/Colombo';
 const MAX_BACKDATE_DAYS = 365;   // a received date older than this is treated as a typing mistake
 const UNDO_MINUTES = 15;         // how long a dealer can undo a close
+const NOTE_MAX = 500;            // letters in the description of a complaint
 const OVERDUE_DAYS = 7;          // "open more than 7 days"
 
 const SH = {
@@ -98,6 +99,7 @@ function handle_(req) {
     return {
       ok: true,
       dealer: { name: dealer.name, types: dealer.types },
+      noteMax: NOTE_MAX,
       problems: problems_(),
       open: readComplaints_().filter(function (c) { return c.dealerCode === dealer.code && isOpen_(c); }).map(publicView_)
     };
@@ -470,7 +472,7 @@ function sameVehicle_(a, b) {
 
 function cleanNote_(s) {
   // Remove a leading = + - @ ' so a note can never become a Sheet formula.
-  return String(s || '').replace(/\s+/g, ' ').trim().replace(/^[=+\-@'\s]+/, '').slice(0, 200);
+  return String(s || '').replace(/\s+/g, ' ').trim().replace(/^[=+\-@'\s]+/, '').slice(0, NOTE_MAX);
 }
 
 /* Dates: "yyyy-MM-dd" text everywhere in code, real dates in the Sheet. */

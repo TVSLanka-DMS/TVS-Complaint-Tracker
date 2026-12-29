@@ -15,9 +15,10 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Noto Sans Sinhala","Noto Sans Tamil",Roboto,sans-serif;padding-bottom:96px}
-button,input{font:inherit;color:inherit}
+button,input,textarea{font:inherit;color:inherit}
+textarea{display:block;resize:vertical;line-height:1.45}
 button{cursor:pointer;touch-action:manipulation}
-button:focus-visible,input:focus-visible{outline:3px solid #f2a900;outline-offset:1px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #f2a900;outline-offset:1px}
 header{background:var(--blue);color:#fff;position:sticky;top:-92px;z-index:5} /* on scroll the logo and name slide away; the road and tabs stay */
 .brand{background:#fff;border-bottom:4px solid var(--tvs)}
 .brand div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:560px;height:54px;margin:0 auto;padding:0 14px}
@@ -42,10 +43,13 @@ main{padding:14px}
 :lang(ta) .grid .opt{font-size:13px;padding:6px 3px}
 .opt[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 .row{display:flex;gap:8px}
-input[type=text],input[type=date],input[type=tel],input[type=password]{width:100%;min-width:0;min-height:52px;border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:8px 12px}
+textarea,input[type=text],input[type=date],input[type=tel],input[type=password]{width:100%;min-width:0;min-height:52px;border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:8px 12px}
 #veh,#ocrText{font-size:22px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 #veh::placeholder{font-weight:400;color:#8a95a5;letter-spacing:0}
 .cam{flex:0 0 auto;background:#fff;border:1.5px solid var(--blue);color:var(--blue);font-weight:600;border-radius:10px;padding:0 14px}
+.mics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 8px}
+.mics button{background:#fff;border:1.5px solid var(--blue);color:var(--blue);border-radius:10px;min-height:48px;padding:4px;font-weight:600;font-size:15px}
+.mics .on{background:var(--red);border-color:var(--red);color:#fff}
 .hint{font-size:14px;color:var(--mute);margin:6px 0 0;min-height:20px}
 .warn{background:#fff3d6;border:1px solid #e0a100;border-radius:10px;padding:10px 12px;margin:8px 0 0}
 .err{color:var(--red);font-weight:600}
@@ -90,6 +94,7 @@ dialog .row>*{flex:1}
 .wheel{transform-box:fill-box;transform-origin:center}
 .fx{position:fixed;z-index:8;pointer-events:none;font-size:30px;line-height:1;margin:-15px 0 0 -15px;width:30px;text-align:center}
 @media (prefers-reduced-motion:no-preference){
+.mics .on{animation:pulse 1.1s ease-in-out infinite}
 .wheel{animation:spin .7s linear infinite}
 .body{animation:bump .45s ease-in-out infinite alternate}
 .opt,.main,.done,.alt,.cam{transition:transform .12s,background-color .15s,color .15s,border-color .15s}
@@ -101,6 +106,7 @@ dialog[open]{animation:fade .18s ease-out}
 .card.gone{transform:translateX(110%);opacity:0;transition:transform .24s ease-in,opacity .24s}
 }
 @keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #b4231833}}
 @keyframes bump{to{transform:translateY(-.8px)}}
 @keyframes fade{from{opacity:0}}
 @keyframes up{from{transform:translateY(24px);opacity:0}}
@@ -155,7 +161,12 @@ dialog[open]{animation:fade .18s ease-out}
     <div class="f">
       <span class="lab" data-t="problem"></span>
       <div class="grid" id="probs"></div>
-      <input type="text" id="note" maxlength="200" autocomplete="off" style="margin-top:8px" hidden>
+      <div id="noteBox" style="margin-top:16px" hidden>
+        <label class="lab" for="note" data-t="note"></label>
+        <div class="mics" id="mics" role="group"></div>
+        <textarea id="note" rows="3" maxlength="200" autocomplete="off"></textarea>
+        <p class="hint" id="noteHint" aria-live="polite"></p>
+      </div>
     </div>
     <div class="f">
       <span class="lab" data-t="received"></span>
@@ -201,7 +212,7 @@ const T = {
     regDone: 'ඉල්ලීම යැව්වා. TVS Lanka අනුමත කළ පසු ඔබේ Dealer Code සහ PIN එකෙන් ඇතුල් වන්න.', ended: 'නැවත ඇතුල් වන්න.',
     tabOpen: 'නව පැමිණිල්ල', tabClose: 'විවෘත පැමිණිලි', bike: 'බයික් / වාහන අංකය', frame: 'ෆ්‍රේම් අංකය',
     bikePh: 'BCD-1234', framePh: 'අංක 17 ම හෝ අවසන් 6', photo: 'ඡායාරූපය', problem: 'ගැටලුව (එකක් හෝ කිහිපයක්)',
-    note: 'ගැටලුව කෙටියෙන් ලියන්න', received: 'පැමිණිල්ල ලැබුණු දිනය', today: 'අද', yesterday: 'ඊයේ', otherDate: 'වෙනත් දිනයක්',
+    note: 'වුණේ මොකක්ද? කතා කරන්න හෝ ටයිප් කරන්න', stop: 'නවත්වන්න', listening: 'අහගෙන ඉන්නවා… දැන් කතා කරන්න.', noteTip: 'කියවලා වැරදි නම් හදන්න. පාරිභෝගිකයාගේ නම හෝ දුරකථන අංකය දාන්න එපා.', noMic: 'මෙම බ්‍රවුසරයේ කතා කර ලිවිය නොහැක. Chrome භාවිත කරන්න, නැත්නම් keyboard එකේ mic එක ඔබන්න.', received: 'පැමිණිල්ල ලැබුණු දිනය', today: 'අද', yesterday: 'ඊයේ', otherDate: 'වෙනත් දිනයක්',
     save: 'සුරකින්න', saving: 'සුරකිමින්…', saved: 'සුරැකුණා', chars: n => `අකුරු/ඉලක්කම් ${n} යි. 17ක් හෝ අවසන් 6 අවශ්‍යයි.`,
     solvedToday: 'අද විසඳුවා', solvedOn: 'මේ දිනයේ විසඳුවා', closed: 'විසඳූ බව සටහන් කළා', undo: 'අහෝසි කරන්න', undone: 'නැවත විවෘත කළා',
     none: 'විසඳිය යුතු පැමිණිලි නැත.', loading: 'පූරණය වෙමින්…', find: 'අංකයෙන් සොයන්න',
@@ -212,7 +223,8 @@ const T = {
     ocrBad: 'පැහැදිලිව කියවිය නොහැකි විය. කොටුව අංකය උඩට විතරක් ගෙන නැවත කියවන්න, නැත්නම් ටයිප් කරන්න.',
     ocrFail: 'ඡායාරූපය කියවිය නොහැක. අංකය ටයිප් කරන්න.', ocrUse: 'අංකය හරි', frameNo: 'ෆ්‍රේම් අංකය',
     badLink: 'මෙම ලින්ක් එක වලංගු නැත. TVS Lanka වෙතින් ඔබේ ලින්ක් එක නැවත ලබාගන්න.', notSet: 'API_URL තවම index.html හි සකසා නැත.', retry: 'නැවත උත්සාහ කරන්න',
-    e: { BAD_LOGIN: 'Dealer Code හෝ PIN වැරදියි.', PENDING: 'තවම අනුමත කර නැත. TVS Lanka අමතන්න.', LOCKED: 'වැරදි PIN වැඩියි. විනාඩි 15කින් නැවත උත්සාහ කරන්න.', BAD_CODE: 'මෙම Dealer Code එක හමු නොවීය.', BAD_PHONE: 'දුරකථන අංකය නිවැරදි නැත.',
+    e: { MIC_BLOCKED: 'Mic එකට අවසර දෙන්න.', MIC_NONE: 'කිසිවක් ඇසුණේ නැත. නැවත කතා කරන්න.', MIC_LANG: 'මෙම ෆෝන් එකේ මේ භාෂාවෙන් කතා කර ලිවිය නොහැක. Keyboard එකේ mic එක ඔබන්න.', MIC_FAIL: 'හඬ හඳුනාගත නොහැකි විය. අන්තර්ජාලය බලා නැවත උත්සාහ කරන්න.',
+      BAD_LOGIN: 'Dealer Code හෝ PIN වැරදියි.', PENDING: 'තවම අනුමත කර නැත. TVS Lanka අමතන්න.', LOCKED: 'වැරදි PIN වැඩියි. විනාඩි 15කින් නැවත උත්සාහ කරන්න.', BAD_CODE: 'මෙම Dealer Code එක හමු නොවීය.', BAD_PHONE: 'දුරකථන අංකය නිවැරදි නැත.',
       WEAK_PIN: 'ඉලක්කම් 6ක් ගහන්න. 123456 හෝ 111111 වැනි ලේසි PIN එපා.', PIN_DIFF: 'PIN දෙක සමාන නැත.', TOO_MANY: 'ඉල්ලීම් වැඩියි. TVS Lanka අමතන්න.',
       NETWORK: 'සම්බන්ධතාවය නැත. නැවත උත්සාහ කරන්න.', SERVER: 'සේවාදායකයේ දෝෂයක්. නැවත උත්සාහ කරන්න.', BUSY: 'පද්ධතිය කාර්යබහුලයි. නැවත උත්සාහ කරන්න.',
       BAD_VEHICLE: 'වාහන අංකය නිවැරදි නැත.', BAD_TYPE: '2W හෝ 3W තෝරන්න.', BAD_PROBLEM: 'ගැටලුව තෝරන්න.', BAD_DATE: 'දිනය නිවැරදි නැත.',
@@ -224,7 +236,7 @@ const T = {
     regDone: 'கோரிக்கை அனுப்பப்பட்டது. TVS Lanka அனுமதித்த பின் உங்கள் Dealer Code மற்றும் PIN மூலம் உள்நுழையவும்.', ended: 'மீண்டும் உள்நுழையவும்.',
     tabOpen: 'புதிய புகார்', tabClose: 'திறந்த புகார்கள்', bike: 'பைக் / வாகன எண்', frame: 'பிரேம் எண்',
     bikePh: 'BCD-1234', framePh: '17 எழுத்துகள் / கடைசி 6', photo: 'புகைப்படம்', problem: 'பிரச்சினை (ஒன்று அல்லது பல)',
-    note: 'பிரச்சினையை சுருக்கமாக எழுதவும்', received: 'புகார் கிடைத்த தேதி', today: 'இன்று', yesterday: 'நேற்று', otherDate: 'வேறு தேதி',
+    note: 'என்ன நடந்தது? பேசவும் அல்லது தட்டச்சு செய்யவும்', stop: 'நிறுத்து', listening: 'கேட்கிறது… இப்போது பேசவும்.', noteTip: 'படித்துப் பார்த்து தவறுகளைத் திருத்தவும். வாடிக்கையாளரின் பெயர் அல்லது தொலைபேசி எண்ணைச் சேர்க்க வேண்டாம்.', noMic: 'இந்த உலாவியில் பேசி எழுத முடியாது. Chrome பயன்படுத்தவும், அல்லது கீபோர்டில் உள்ள மைக்கை அழுத்தவும்.', received: 'புகார் கிடைத்த தேதி', today: 'இன்று', yesterday: 'நேற்று', otherDate: 'வேறு தேதி',
     save: 'சேமி', saving: 'சேமிக்கிறது…', saved: 'சேமிக்கப்பட்டது', chars: n => `${n} எழுத்துகள் உள்ளன. 17 அல்லது கடைசி 6 தேவை.`,
     solvedToday: 'இன்று தீர்ந்தது', solvedOn: 'இந்தத் தேதியில் தீர்ந்தது', closed: 'தீர்ந்ததாகக் குறிக்கப்பட்டது', undo: 'ரத்து செய்', undone: 'மீண்டும் திறக்கப்பட்டது',
     none: 'திறந்த புகார்கள் இல்லை.', loading: 'ஏற்றுகிறது…', find: 'எண்ணால் தேடவும்',
@@ -236,7 +248,8 @@ const T = {
     ocrBad: 'தெளிவாகப் படிக்க முடியவில்லை. பெட்டியை எண்ணின் மேல் மட்டும் வைத்து மீண்டும் படிக்கவும், அல்லது தட்டச்சு செய்யவும்.',
     ocrFail: 'புகைப்படத்தைப் படிக்க முடியவில்லை. எண்ணைத் தட்டச்சு செய்யவும்.', ocrUse: 'எண் சரி', frameNo: 'பிரேம் எண்',
     badLink: 'இந்த இணைப்பு செல்லாது. TVS Lanka-விடம் உங்கள் இணைப்பை மீண்டும் பெறவும்.', notSet: 'index.html இல் API_URL இன்னும் அமைக்கப்படவில்லை.', retry: 'மீண்டும் முயற்சி',
-    e: { BAD_LOGIN: 'Dealer Code அல்லது PIN தவறு.', PENDING: 'இன்னும் அனுமதிக்கப்படவில்லை. TVS Lanka-வைத் தொடர்பு கொள்ளவும்.', LOCKED: 'பல முறை தவறான PIN. 15 நிமிடங்களில் மீண்டும் முயற்சிக்கவும்.', BAD_CODE: 'இந்த Dealer Code கிடைக்கவில்லை.', BAD_PHONE: 'தொலைபேசி எண் சரியில்லை.',
+    e: { MIC_BLOCKED: 'மைக் அனுமதியை வழங்கவும்.', MIC_NONE: 'எதுவும் கேட்கவில்லை. மீண்டும் பேசவும்.', MIC_LANG: 'இந்தத் தொலைபேசியில் இந்த மொழியில் பேசி எழுத முடியாது. கீபோர்டில் உள்ள மைக்கை அழுத்தவும்.', MIC_FAIL: 'குரலைப் புரிந்துகொள்ள முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.',
+      BAD_LOGIN: 'Dealer Code அல்லது PIN தவறு.', PENDING: 'இன்னும் அனுமதிக்கப்படவில்லை. TVS Lanka-வைத் தொடர்பு கொள்ளவும்.', LOCKED: 'பல முறை தவறான PIN. 15 நிமிடங்களில் மீண்டும் முயற்சிக்கவும்.', BAD_CODE: 'இந்த Dealer Code கிடைக்கவில்லை.', BAD_PHONE: 'தொலைபேசி எண் சரியில்லை.',
       WEAK_PIN: '6 இலக்கங்கள் உள்ளிடவும். 123456 அல்லது 111111 போன்ற எளிய PIN வேண்டாம்.', PIN_DIFF: 'இரண்டு PIN-களும் ஒன்றல்ல.', TOO_MANY: 'அதிக கோரிக்கைகள். TVS Lanka-வைத் தொடர்பு கொள்ளவும்.',
       NETWORK: 'இணைப்பு இல்லை. மீண்டும் முயற்சிக்கவும்.', SERVER: 'சர்வர் பிழை. மீண்டும் முயற்சிக்கவும்.', BUSY: 'அமைப்பு பயன்பாட்டில் உள்ளது. மீண்டும் முயற்சிக்கவும்.',
       BAD_VEHICLE: 'வாகன எண் சரியில்லை.', BAD_TYPE: '2W அல்லது 3W தேர்ந்தெடுக்கவும்.', BAD_PROBLEM: 'பிரச்சினையைத் தேர்ந்தெடுக்கவும்.', BAD_DATE: 'தேதி சரியில்லை.',
@@ -248,7 +261,7 @@ const T = {
     regDone: 'Request sent. After TVS Lanka approves it, log in with your Dealer Code and PIN.', ended: 'Please log in again.',
     tabOpen: 'New complaint', tabClose: 'Mark solved', bike: 'Bike / vehicle no.', frame: 'Frame no.',
     bikePh: 'BCD-1234', framePh: 'All 17 or last 6', photo: 'Photo', problem: 'Problem (one or more)',
-    note: 'Describe the problem briefly', received: 'Date received', today: 'Today', yesterday: 'Yesterday', otherDate: 'Other date',
+    note: 'What happened? Speak or type', stop: 'Stop', listening: 'Listening… speak now.', noteTip: 'Read it and fix any mistakes. Do not add the customer\'s name or phone number.', noMic: 'This browser cannot write what you say. Use Chrome, or tap the mic on your keyboard.', received: 'Date received', today: 'Today', yesterday: 'Yesterday', otherDate: 'Other date',
     save: 'Save', saving: 'Saving…', saved: 'Saved', chars: n => `${n} characters. Needs 17, or the last 6.`,
     solvedToday: 'Solved today', solvedOn: 'Solved on this date', closed: 'Marked solved', undo: 'Undo', undone: 'Open again',
     none: 'No open complaints.', loading: 'Loading…', find: 'Find by number',
@@ -259,7 +272,8 @@ const T = {
     ocrBad: 'Could not read it clearly. Fit the box to the number only and read again, or type it.',
     ocrFail: 'Could not read the photo. Type the number.', ocrUse: 'Number is correct', frameNo: 'Frame number',
     badLink: 'This link is not valid. Ask TVS Lanka for your link again.', notSet: 'API_URL is not set in index.html yet.', retry: 'Try again',
-    e: { BAD_LOGIN: 'Wrong Dealer Code or PIN.', PENDING: 'Not approved yet. Contact TVS Lanka.', LOCKED: 'Too many wrong PINs. Try again in 15 minutes.', BAD_CODE: 'This Dealer Code was not found.', BAD_PHONE: 'The phone number is not correct.',
+    e: { MIC_BLOCKED: 'Allow the microphone.', MIC_NONE: 'Nothing was heard. Speak again.', MIC_LANG: 'This phone cannot write speech in this language. Tap the mic on your keyboard.', MIC_FAIL: 'Could not recognise the speech. Check the internet and try again.',
+      BAD_LOGIN: 'Wrong Dealer Code or PIN.', PENDING: 'Not approved yet. Contact TVS Lanka.', LOCKED: 'Too many wrong PINs. Try again in 15 minutes.', BAD_CODE: 'This Dealer Code was not found.', BAD_PHONE: 'The phone number is not correct.',
       WEAK_PIN: 'Type 6 digits. Do not use an easy PIN like 123456 or 111111.', PIN_DIFF: 'The two PINs are not the same.', TOO_MANY: 'Too many requests. Contact TVS Lanka.',
       NETWORK: 'No connection. Try again.', SERVER: 'Server error. Try again.', BUSY: 'The system is busy. Try again.',
       BAD_VEHICLE: 'The vehicle number is not correct.', BAD_TYPE: 'Choose 2W or 3W.', BAD_PROBLEM: 'Choose the problem.', BAD_DATE: 'The date is not correct.',
@@ -381,6 +395,7 @@ async function load() {
   open = r.open;
   $('dealer').textContent = r.dealer.name;
   dealerTypes = r.dealer.types;
+  if (r.noteMax) $('note').maxLength = r.noteMax;
   if (dealerTypes !== 'Both') form.type = dealerTypes;
   if (r.problems.length) { problems = r.problems; store.set('problems', problems); }
   form.problems.forEach(p => { if (!problems.some(x => x.en === p)) form.problems.delete(p); });
@@ -416,10 +431,10 @@ function render() {
   options($('probs'), shown.map((p, i) => [nameOf(p), form.problems.has(p.en), () => {
     form.problems.has(p.en) ? form.problems.delete(p.en) : form.problems.add(p.en); render();
     problemFx($('probs').children[i], p.en, form.problems.has(p.en));
-    if (p.en === 'Other' && form.problems.has('Other')) $('note').focus();
   }]));
-  $('note').hidden = !form.problems.has('Other');
-  $('note').placeholder = L.note; $('note').setAttribute('aria-label', L.note);
+  $('noteBox').hidden = !form.problems.size;
+  if (!form.problems.size) stopVoice();
+  renderVoice();
   options($('dates'), [L.today, L.yesterday, L.otherDate].map((l, i) => [l, form.day === i, () => { form.day = i; render(); }]));
   $('recDate').hidden = form.day !== 2;
   $('recDate').max = today(); $('recDate').min = addDays(today(), -MAX_BACKDATE_DAYS);
@@ -477,6 +492,56 @@ function toast(msg, o = {}) {
   if (!o.stay) toastTimer = setTimeout(() => box.hidden = true, o.fn ? 9000 : 4000);
 }
 
+/* ---------- voice to text: the phone's own speech service writes into the note box ---------- */
+const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+const VOICES = [['si', 'si-LK', 'සිංහල'], ['ta', 'ta-LK', 'தமிழ்'], ['en', 'en-IN', 'English']];
+let voice = null;   // { rec, lang } while listening
+function renderVoice() {
+  const L = t(), had = [...$('mics').children].indexOf(document.activeElement);
+  $('mics').hidden = !Speech; $('mics').setAttribute('aria-label', L.note);
+  $('mics').replaceChildren(...VOICES.map(([k, code, name]) => {
+    const on = voice && voice.lang === k, b = el('button', on ? 'on' : '', on ? '■ ' + L.stop : '🎤 ' + name);
+    b.setAttribute('aria-label', on ? L.stop : '🎤 ' + name);
+    b.onclick = () => on ? stopVoice() : startVoice(k, code);
+    return b;
+  }));
+  if (had >= 0) $('mics').children[had].focus();
+  const n = $('note'), left = n.maxLength - n.value.length;
+  $('noteHint').textContent = voice ? L.listening : (!Speech ? L.noMic + ' ' : '') + L.noteTip + (left < 40 ? ` (${n.value.length}/${n.maxLength})` : '');
+}
+/* Keeps what is already written and ignores anything the speech service sends later. */
+function stopVoice() {
+  if (!voice) return;
+  const { rec } = voice;
+  voice = null;
+  rec.onresult = rec.onerror = rec.onend = null;
+  try { rec.abort(); } catch (e) {}
+  renderVoice();
+}
+function startVoice(k, code) {
+  stopVoice();
+  const rec = new Speech(), n = $('note'), before = n.value.trim();
+  rec.lang = code; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+  let failed = '';
+  rec.onresult = e => {
+    // Some Android phones repeat the whole sentence in each new part, so a part that starts with the last one replaces it.
+    const parts = [];
+    for (const res of e.results) {
+      const x = res[0].transcript.trim(), last = parts[parts.length - 1];
+      if (!x) continue;
+      if (last && x.startsWith(last)) parts[parts.length - 1] = x; else parts.push(x);
+    }
+    n.value = [before, ...parts].filter(Boolean).join(' ').slice(0, n.maxLength);
+    n.scrollTop = n.scrollHeight;
+  };
+  rec.onerror = e => { failed = { 'not-allowed': 'MIC_BLOCKED', 'audio-capture': 'MIC_BLOCKED', 'no-speech': 'MIC_NONE', 'language-not-supported': 'MIC_LANG', 'service-not-allowed': 'MIC_LANG', aborted: '' }[e.error] ?? 'MIC_FAIL'; };
+  rec.onend = () => { voice = null; renderVoice(); if (failed) toast(t().e[failed], { bad: true }); };
+  voice = { rec, lang: k };
+  $('toast').hidden = true;
+  try { rec.start(); } catch (e) { stopVoice(); return toast(t().e.MIC_FAIL, { bad: true }); }
+  renderVoice();
+}
+
 /* ---------- login ---------- */
 let registering = false, authBusy = false;
 function noAccess() {
@@ -530,6 +595,7 @@ $('logout').onclick = () => { if (confirm(t().logoutAsk)) { store.set('login', n
 
 /* ---------- open ---------- */
 async function save(force) {
+  stopVoice();
   const L = t(), fail = c => toast(L.e[c], { bad: true });
   const vehicle = cleanVehicle(form.kind, $('veh').value);
   if (!vehicle) { $('veh').focus(); return fail('BAD_VEHICLE'); }
@@ -537,7 +603,7 @@ async function save(force) {
   if (!form.problems.size) return fail('BAD_PROBLEM');
   const received = form.day === 2 ? $('recDate').value : addDays(today(), -form.day);
   if (!received || received > today() || received < addDays(today(), -MAX_BACKDATE_DAYS)) return fail('BAD_DATE');
-  const data = { kind: form.kind, vehicle, type: form.type, problems: [...form.problems], received, note: form.problems.has('Other') ? $('note').value : '' };
+  const data = { kind: form.kind, vehicle, type: form.type, problems: [...form.problems], received, note: $('note').value };
   // The same entry sent again keeps its ID, so a retry after a lost connection is not saved twice.
   const key = JSON.stringify(data);
   if (!lastSend || lastSend.key !== key) lastSend = { key, id: [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('') };
@@ -699,10 +765,11 @@ $('ocrYes').onclick = () => {
 $('ocrText').oninput = () => { ocrRun++; $('ocrRead').disabled = false; $('ocrHint').textContent = t().chars(fixFrame($('ocrText').value).length); $('ocrHint').className = 'hint'; };   // typing stops a running read
 
 /* ---------- start ---------- */
-function tab(isOpen) { $('openPane').hidden = !isOpen; $('closePane').hidden = isOpen; $('tabOpen').setAttribute('aria-selected', isOpen); $('tabClose').setAttribute('aria-selected', !isOpen); window.scrollTo(0, 0); }
+function tab(isOpen) { stopVoice(); $('openPane').hidden = !isOpen; $('closePane').hidden = isOpen; $('tabOpen').setAttribute('aria-selected', isOpen); $('tabClose').setAttribute('aria-selected', !isOpen); window.scrollTo(0, 0); }
 $('tabOpen').onclick = () => tab(true);
 $('tabClose').onclick = () => tab(false);
 $('veh').oninput = checkVehicle;
+$('note').oninput = () => { stopVoice(); renderVoice(); };   // typing takes over from the voice
 $('veh').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('veh').blur(); } };   // Enter only hides the keyboard
 $('find').oninput = renderList;
 $('openPane').onsubmit = e => { e.preventDefault(); if (!$('save').disabled) save(false); };
