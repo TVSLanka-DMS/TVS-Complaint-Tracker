@@ -699,6 +699,6 @@ function ensureSheet_(ss, name, headers) {
   return sh;
 }
 function rule_(formula, color, range) { return SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(formula).setBackground(color).setRanges([range]).build(); }
-function head_(range) { range.setBackground('#1b3a7a').setFontColor('#ffffff').setFontWeight('bold').setWrap(true).setVerticalAlignment('middle'); }
+function head_(range) { range.setBackground('#003486').setFontColor('#ffffff').setFontWeight('bold').setWrap(true).setVerticalAlignment('middle'); }
 function widths_(sh, w) { w.forEach(function (px, i) { sh.setColumnWidth(i + 1, px); }); }
 function list_(values) { return SpreadsheetApp.newDataValidation().requireValueInList(values, true).setAllowInvalid(false).build(); }
